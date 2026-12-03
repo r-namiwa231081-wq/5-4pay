@@ -24,6 +24,22 @@
         .pin-digit {
             -webkit-text-security: disc;
         }
+        @keyframes coinSpin {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(900deg) scale(1.2); }
+            100% { transform: rotateY(1800deg) scale(1); }
+        }
+        .animate-coin-spin {
+            animation: coinSpin 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes popBounce {
+            0% { transform: scale(0.85); opacity: 0.5; }
+            60% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popBounce 0.35s ease-out;
+        }
         @media print {
             body * { visibility: hidden; }
             #printable-qr-area, #printable-qr-area * { visibility: visible; }
@@ -132,6 +148,199 @@
                     </span>
                 </div>
                 <div id="student-active-investments-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- 🎮 ペイ（ポイント）ゲームセンター（3種類のチャレンジ） -->
+            <div class="bg-white rounded-3xl shadow-sm border border-indigo-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-amber-400 text-indigo-950 w-9 h-9 rounded-2xl flex items-center justify-center text-base font-black shadow">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-black tracking-wide flex items-center gap-2">
+                                <span>ペイ・ゲームセンター</span>
+                                <span class="bg-rose-500/90 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">ハイリスク・ハイリターン</span>
+                            </h3>
+                            <p class="text-[11px] text-indigo-200">ポイントを賭けてチャレンジ！勝てば増えるが、負けると没収されます</p>
+                        </div>
+                    </div>
+                    <div class="text-xs font-bold bg-white/10 px-3 py-1.5 rounded-xl border border-white/15 self-start sm:self-auto">
+                        所持ペイ: <span id="game-current-points" class="text-amber-300 font-black">0</span> pt
+                    </div>
+                </div>
+
+                <!-- ゲーム選択タブ -->
+                <div class="grid grid-cols-3 bg-slate-100 p-1.5 gap-1.5 border-b border-slate-200">
+                    <button type="button" onclick="switchGameTab('coin')" id="gtab-coin" class="py-2.5 px-2 rounded-2xl font-black text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                        <span>🪙 コイントス</span>
+                        <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md font-extrabold">2倍</span>
+                    </button>
+                    <button type="button" onclick="switchGameTab('treasure')" id="gtab-treasure" class="py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-white/60 transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                        <span>📦 宝箱トレジャー</span>
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md font-extrabold">2.5倍</span>
+                    </button>
+                    <button type="button" onclick="switchGameTab('highlow')" id="gtab-highlow" class="py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-white/60 transition flex flex-col sm:flex-row items-center justify-center gap-1">
+                        <span>🃏 ハイ＆ロー</span>
+                        <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded-md font-extrabold">最大16倍</span>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <!-- ゲーム1: コイントス -->
+                    <div id="game-panel-coin" class="grid md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div>
+                                <span class="text-[11px] font-black text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">勝率 50% / 配当 2.0倍</span>
+                                <h4 class="text-lg font-black text-slate-800 mt-1.5">オモテかウラか！運命のコイントス</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    賭けるポイントを決めて「オモテ」か「ウラ」を予想しよう。当たれば賭けptが<strong>2倍</strong>に！外れると全額没収されます。
+                                </p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-slate-600">賭けるポイント（ベット額）</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="coin-bet-input" min="1" value="5" class="w-full border-2 border-slate-200 focus:border-indigo-500 rounded-xl px-3 py-2 text-lg font-black text-slate-800 focus:outline-none">
+                                    <button type="button" onclick="setGameBet('coin-bet-input', '5')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">5pt</button>
+                                    <button type="button" onclick="setGameBet('coin-bet-input', 'half')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">半分</button>
+                                    <button type="button" onclick="setGameBet('coin-bet-input', 'all')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">全額</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <button type="button" id="btn-coin-heads" onclick="playCoinFlip('heads')" class="py-3.5 bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-indigo-950 font-black rounded-2xl shadow-md transition active:scale-95 flex flex-col items-center">
+                                    <span class="text-sm">☀️ オモテ（表）</span>
+                                    <span class="text-[10px] opacity-80">当たれば2倍</span>
+                                </button>
+                                <button type="button" id="btn-coin-tails" onclick="playCoinFlip('tails')" class="py-3.5 bg-gradient-to-b from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-black rounded-2xl shadow-md transition active:scale-95 flex flex-col items-center">
+                                    <span class="text-sm">🌙 ウラ（裏）</span>
+                                    <span class="text-[10px] opacity-80">当たれば2倍</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 flex flex-col items-center justify-center min-h-[210px] text-center space-y-3">
+                            <div id="coin-visual" class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 border-4 border-amber-200 shadow-lg flex items-center justify-center text-3xl font-black text-indigo-950 select-none">
+                                ☀️
+                            </div>
+                            <div id="coin-result-text" class="text-sm font-black text-slate-700">
+                                オモテかウラを選んでコインを投げよう！
+                            </div>
+                            <p id="coin-sub-text" class="text-xs text-slate-400">勝てば即座に2倍のポイントを獲得できます</p>
+                        </div>
+                    </div>
+
+                    <!-- ゲーム2: 宝箱トレジャー -->
+                    <div id="game-panel-treasure" class="hidden grid md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div>
+                                <span class="text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">勝率 1/3 / 配当 2.5倍</span>
+                                <h4 class="text-lg font-black text-slate-800 mt-1.5">3つの宝箱トレジャーハント</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    3つの宝箱のうち<strong>1つだけに「💎 2.5倍の宝石」</strong>が入っています！残り2つは空っぽ（没収）。直感で1つを開けよう！
+                                </p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-slate-600">賭けるポイント（ベット額）</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" id="treasure-bet-input" min="1" value="6" class="w-full border-2 border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2 text-lg font-black text-slate-800 focus:outline-none">
+                                    <button type="button" onclick="setGameBet('treasure-bet-input', '6')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">6pt</button>
+                                    <button type="button" onclick="setGameBet('treasure-bet-input', 'half')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">半分</button>
+                                    <button type="button" onclick="setGameBet('treasure-bet-input', 'all')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">全額</button>
+                                </div>
+                            </div>
+
+                            <button type="button" id="btn-treasure-start" onclick="startTreasureGame()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-md transition active:scale-95 text-sm">
+                                <i class="fa-solid fa-key mr-1.5"></i>ポイントを賭けて宝箱を並べる
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 flex flex-col items-center justify-center min-h-[210px] text-center space-y-4">
+                            <div id="treasure-boxes-grid" class="grid grid-cols-3 gap-3 w-full max-w-xs">
+                                <button type="button" disabled class="aspect-square rounded-2xl bg-slate-200/70 border-2 border-slate-300 flex flex-col items-center justify-center text-2xl opacity-60">
+                                    <span>📦</span>
+                                    <span class="text-[10px] font-bold text-slate-500 mt-1">A</span>
+                                </button>
+                                <button type="button" disabled class="aspect-square rounded-2xl bg-slate-200/70 border-2 border-slate-300 flex flex-col items-center justify-center text-2xl opacity-60">
+                                    <span>📦</span>
+                                    <span class="text-[10px] font-bold text-slate-500 mt-1">B</span>
+                                </button>
+                                <button type="button" disabled class="aspect-square rounded-2xl bg-slate-200/70 border-2 border-slate-300 flex flex-col items-center justify-center text-2xl opacity-60">
+                                    <span>📦</span>
+                                    <span class="text-[10px] font-bold text-slate-500 mt-1">C</span>
+                                </button>
+                            </div>
+                            <div id="treasure-result-text" class="text-xs font-black text-slate-700">
+                                賭けるポイントを決めて「宝箱を並べる」を押してね！
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ゲーム3: ハイ＆ロー -->
+                    <div id="game-panel-highlow" class="hidden grid md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <div>
+                                <span class="text-[11px] font-black text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">連続ダブルアップ / 最大 16倍</span>
+                                <h4 class="text-lg font-black text-slate-800 mt-1.5">カード・ハイ＆ロー（倍々チャレンジ）</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                    次のカード（1〜13）が今の数字より<strong>大きい(HIGH)</strong>か<strong>小さい(LOW)</strong>かを予想！連勝するたびに賞金が<strong>2倍→4倍→8倍→16倍</strong>に膨らみます（外れると0pt没収）。
+                                </p>
+                            </div>
+
+                            <div id="highlow-setup-box" class="space-y-3">
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs font-bold text-slate-600">最初の賭けポイント</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="number" id="highlow-bet-input" min="1" value="5" class="w-full border-2 border-slate-200 focus:border-purple-500 rounded-xl px-3 py-2 text-lg font-black text-slate-800 focus:outline-none">
+                                        <button type="button" onclick="setGameBet('highlow-bet-input', '5')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">5pt</button>
+                                        <button type="button" onclick="setGameBet('highlow-bet-input', 'half')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">半分</button>
+                                        <button type="button" onclick="setGameBet('highlow-bet-input', 'all')" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap">全額</button>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="startHighLowGame()" class="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-2xl shadow-md transition active:scale-95 text-sm">
+                                    <i class="fa-solid fa-play mr-1.5"></i>ハイ＆ローを開始する
+                                </button>
+                            </div>
+
+                            <div id="highlow-play-controls" class="hidden space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button type="button" onclick="guessHighLow('high')" class="py-3.5 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl shadow transition active:scale-95 text-sm">
+                                        <i class="fa-solid fa-arrow-up mr-1"></i>HIGH（大きい）
+                                    </button>
+                                    <button type="button" onclick="guessHighLow('low')" class="py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-2xl shadow transition active:scale-95 text-sm">
+                                        <i class="fa-solid fa-arrow-down mr-1"></i>LOW（小さい）
+                                    </button>
+                                </div>
+                                <button type="button" id="btn-highlow-cashout" onclick="cashOutHighLow()" disabled class="w-full py-3 bg-amber-400 hover:bg-amber-500 disabled:bg-slate-200 disabled:text-slate-400 text-indigo-950 font-black rounded-2xl shadow transition text-xs">
+                                    💰 現在の賞金を受け取って終了する
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 flex flex-col items-center justify-center min-h-[210px] text-center space-y-3">
+                            <div class="flex items-center justify-center space-x-4">
+                                <div class="text-center">
+                                    <span class="text-[10px] font-bold text-slate-400 block mb-1">現在のカード</span>
+                                    <div id="highlow-current-card" class="w-20 h-28 bg-white border-2 border-indigo-200 rounded-2xl shadow-md flex flex-col items-center justify-center font-black text-3xl text-indigo-900">
+                                        ?
+                                    </div>
+                                </div>
+                                <div class="text-slate-300 font-black text-lg">VS</div>
+                                <div class="text-center">
+                                    <span class="text-[10px] font-bold text-slate-400 block mb-1">次のカード</span>
+                                    <div id="highlow-next-card" class="w-20 h-28 bg-gradient-to-br from-indigo-600 to-purple-700 border-2 border-indigo-400 rounded-2xl shadow-md flex flex-col items-center justify-center font-black text-3xl text-white">
+                                        ?
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="highlow-status-text" class="text-xs font-black text-slate-700">
+                                賭けポイントを決めてスタートしよう！（同じ数字は引き分け継続）
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="grid md:grid-cols-3 gap-6">
@@ -1473,6 +1682,7 @@
         function renderStudentView(student) {
             document.getElementById('student-display-name').innerText = student.name;
             document.getElementById('student-my-points').innerText = student.points;
+            syncGameStudentState(student);
 
             // 運用中の投資情報
             const myActiveInvestments = (appData.investments || []).filter(
@@ -1578,7 +1788,7 @@
             } else {
                 myLogs.innerHTML = studentLogs.map(l => {
                     let titleText = '';
-                    if (l.type === 'grant' || l.type === 'invest' || l.type === 'invest_return') {
+                    if (l.type === 'grant' || l.type === 'invest' || l.type === 'invest_return' || l.type === 'game_win' || l.type === 'game_lose') {
                         titleText = l.reason;
                     } else {
                         titleText = 'サービス利用: ' + l.rewardTitle;
@@ -1711,6 +1921,12 @@
                 } else if (l.type === 'invest' || l.type === 'invest_return') {
                     badgeColor = 'text-emerald-600';
                     descText = l.reason;
+                } else if (l.type === 'game_win') {
+                    badgeColor = 'text-purple-600';
+                    descText = l.reason;
+                } else if (l.type === 'game_lose') {
+                    badgeColor = 'text-rose-600';
+                    descText = l.reason;
                 }
                 return `
                     <div class="p-3 text-xs flex justify-between items-center hover:bg-slate-50 transition gap-2">
@@ -1742,6 +1958,422 @@
         document.getElementById('invest-amount-input').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') confirmInvestment();
         });
+
+        // ==========================================
+        // 🎮 ペイ（ポイント）ゲームセンター ロジック
+        // ==========================================
+        let gameState = {
+            studentId: null,
+            coinFlipping: false,
+            treasureActive: false,
+            treasureBet: 0,
+            treasureWinningIndex: -1,
+            highLowActive: false,
+            highLowBet: 0,
+            highLowPot: 0,
+            highLowStreak: 0,
+            highLowCurrentVal: null
+        };
+
+        function getActiveGameStudent() {
+            if (currentRoute.view !== 'student' || currentRoute.studentId == null) return null;
+            return (appData.students || []).find(s => Number(s.id) === Number(currentRoute.studentId)) || null;
+        }
+
+        function syncGameStudentState(student) {
+            const ptsEl = document.getElementById('game-current-points');
+            if (ptsEl) ptsEl.innerText = student.points;
+
+            if (gameState.studentId !== student.id) {
+                gameState = {
+                    studentId: student.id,
+                    coinFlipping: false,
+                    treasureActive: false,
+                    treasureBet: 0,
+                    treasureWinningIndex: -1,
+                    highLowActive: false,
+                    highLowBet: 0,
+                    highLowPot: 0,
+                    highLowStreak: 0,
+                    highLowCurrentVal: null
+                };
+                resetTreasureBoardUI();
+                resetHighLowUI();
+            }
+        }
+
+        function switchGameTab(tabName) {
+            ['coin', 'treasure', 'highlow'].forEach(t => {
+                const btn = document.getElementById(`gtab-${t}`);
+                const panel = document.getElementById(`game-panel-${t}`);
+                if (!btn || !panel) return;
+                if (t === tabName) {
+                    btn.className = "py-2.5 px-2 rounded-2xl font-black text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition flex flex-col sm:flex-row items-center justify-center gap-1";
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = "py-2.5 px-2 rounded-2xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-white/60 transition flex flex-col sm:flex-row items-center justify-center gap-1";
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function setGameBet(inputId, mode) {
+            const student = getActiveGameStudent();
+            const input = document.getElementById(inputId);
+            if (!student || !input) return;
+
+            if (student.points < 1) {
+                showToast('ポイントが0ptのため賭けられません', false);
+                return;
+            }
+
+            let val = 1;
+            if (mode === 'half') {
+                val = Math.max(1, Math.floor(student.points / 2));
+            } else if (mode === 'all') {
+                val = student.points;
+            } else {
+                const fixed = parseInt(mode, 10) || 5;
+                val = Math.min(fixed, student.points);
+            }
+            input.value = val;
+        }
+
+        function validateGameBet(inputId, student) {
+            const input = document.getElementById(inputId);
+            const bet = parseInt(input.value, 10);
+            if (isNaN(bet) || bet < 1) {
+                showToast('1ポイント以上の整数を入力してください', false);
+                return null;
+            }
+            if (bet > student.points) {
+                showToast(`所持ポイント（${student.points}pt）を超えています`, false);
+                return null;
+            }
+            return bet;
+        }
+
+        function playLoseSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [330, 261.63];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.25);
+                    osc.start(ctx.currentTime + idx * 0.16);
+                    osc.stop(ctx.currentTime + idx * 0.16 + 0.25);
+                });
+            } catch (e) {}
+        }
+
+        function recordGameLog(studentName, amount, reason, isWin) {
+            if (!Array.isArray(appData.logs)) appData.logs = [];
+            appData.logs.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                date: new Date().toLocaleString('ja-JP'),
+                type: isWin ? 'game_win' : 'game_lose',
+                studentName: studentName,
+                amount: amount,
+                reason: reason
+            });
+        }
+
+        // --- 1. コイントス（2倍チャレンジ） ---
+        function playCoinFlip(choice) {
+            if (gameState.coinFlipping) return;
+            const student = getActiveGameStudent();
+            if (!student) return;
+
+            const bet = validateGameBet('coin-bet-input', student);
+            if (bet === null) return;
+
+            gameState.coinFlipping = true;
+            student.points -= bet;
+            persistOnly();
+            document.getElementById('student-my-points').innerText = student.points;
+            document.getElementById('game-current-points').innerText = student.points;
+
+            const coinEl = document.getElementById('coin-visual');
+            const resText = document.getElementById('coin-result-text');
+            const subText = document.getElementById('coin-sub-text');
+
+            coinEl.classList.remove('animate-coin-spin');
+            void coinEl.offsetWidth;
+            coinEl.classList.add('animate-coin-spin');
+            coinEl.innerText = '🪙';
+            resText.innerText = 'コインが回転中...！';
+            subText.innerText = `${bet}pt ベット中`;
+
+            setTimeout(() => {
+                const outcome = Math.random() < 0.5 ? 'heads' : 'tails';
+                const isWin = outcome === choice;
+                coinEl.innerText = outcome === 'heads' ? '☀️' : '🌙';
+
+                if (isWin) {
+                    const payout = bet * 2;
+                    student.points += payout;
+                    recordGameLog(student.name, bet, `🪙 コイントス勝利（${bet}ptが2倍の${payout}ptに！）`, true);
+                    resText.innerHTML = `<span class="text-emerald-600">🎉 大当たり！${outcome === 'heads' ? 'オモテ' : 'ウラ'}が出ました！（+${bet}pt）</span>`;
+                    subText.innerText = `${payout}pt 獲得して残高が ${student.points}pt になりました！`;
+                    playSuccessSound();
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+                    }
+                    showToast(`コイントス勝利！+${bet}pt 増えました！`);
+                } else {
+                    recordGameLog(student.name, -bet, `🪙 コイントス失敗（${bet}pt没収）`, false);
+                    resText.innerHTML = `<span class="text-rose-600">💦 残念！${outcome === 'heads' ? 'オモテ' : 'ウラ'}でした...（-${bet}pt）</span>`;
+                    subText.innerText = `賭けた ${bet}pt は没収されました`;
+                    playLoseSound();
+                    showToast(`残念！コイントス外れ（-${bet}pt）`, false);
+                }
+
+                gameState.coinFlipping = false;
+                saveData();
+            }, 850);
+        }
+
+        // --- 2. 宝箱トレジャー（2.5倍発掘） ---
+        function resetTreasureBoardUI() {
+            const grid = document.getElementById('treasure-boxes-grid');
+            const resText = document.getElementById('treasure-result-text');
+            if (!grid || !resText) return;
+            grid.innerHTML = ['A', 'B', 'C'].map(label => `
+                <button type="button" disabled class="aspect-square rounded-2xl bg-slate-200/70 border-2 border-slate-300 flex flex-col items-center justify-center text-2xl opacity-60">
+                    <span>📦</span>
+                    <span class="text-[10px] font-bold text-slate-500 mt-1">${label}</span>
+                </button>
+            `).join('');
+            resText.innerText = '賭けるポイントを決めて「宝箱を並べる」を押してね！';
+        }
+
+        function startTreasureGame() {
+            if (gameState.treasureActive) {
+                showToast('まずは目の前の宝箱を1つ選んで開けてね！', false);
+                return;
+            }
+            const student = getActiveGameStudent();
+            if (!student) return;
+
+            const bet = validateGameBet('treasure-bet-input', student);
+            if (bet === null) return;
+
+            student.points -= bet;
+            persistOnly();
+            document.getElementById('student-my-points').innerText = student.points;
+            document.getElementById('game-current-points').innerText = student.points;
+
+            gameState.treasureActive = true;
+            gameState.treasureBet = bet;
+            gameState.treasureWinningIndex = Math.floor(Math.random() * 3);
+
+            const grid = document.getElementById('treasure-boxes-grid');
+            const resText = document.getElementById('treasure-result-text');
+            grid.innerHTML = ['A', 'B', 'C'].map((label, idx) => `
+                <button type="button" onclick="pickTreasureBox(${idx})" class="animate-pop aspect-square rounded-2xl bg-gradient-to-b from-amber-100 to-amber-200 hover:from-amber-200 hover:to-amber-300 border-2 border-amber-400 shadow-sm flex flex-col items-center justify-center text-3xl transition transform hover:-translate-y-1 active:scale-95 cursor-pointer">
+                    <span>🎁</span>
+                    <span class="text-[10px] font-black text-amber-900 mt-1">箱 ${label}</span>
+                </button>
+            `).join('');
+            resText.innerHTML = `<span class="text-indigo-700">✨ ${bet}pt ベット中！3つのうち1つを選んで開けよう！</span>`;
+        }
+
+        function pickTreasureBox(pickedIdx) {
+            if (!gameState.treasureActive) return;
+            const student = getActiveGameStudent();
+            if (!student) return;
+
+            const bet = gameState.treasureBet;
+            const winIdx = gameState.treasureWinningIndex;
+            const isWin = pickedIdx === winIdx;
+            const payout = Math.ceil(bet * 2.5);
+            const netGain = payout - bet;
+
+            gameState.treasureActive = false;
+
+            const grid = document.getElementById('treasure-boxes-grid');
+            const resText = document.getElementById('treasure-result-text');
+
+            grid.innerHTML = ['A', 'B', 'C'].map((label, idx) => {
+                const isTreasure = idx === winIdx;
+                const isPicked = idx === pickedIdx;
+                return `
+                    <div class="animate-pop aspect-square rounded-2xl border-2 flex flex-col items-center justify-center text-2xl ${isTreasure ? 'bg-emerald-100 border-emerald-500 shadow-md' : 'bg-slate-100 border-slate-300 opacity-75'} ${isPicked ? 'ring-4 ring-indigo-400' : ''}">
+                        <span>${isTreasure ? '💎' : '💨'}</span>
+                        <span class="text-[10px] font-black mt-1 ${isTreasure ? 'text-emerald-800' : 'text-slate-500'}">
+                            ${isTreasure ? '2.5倍当たり' : 'ハズレ'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            if (isWin) {
+                student.points += payout;
+                recordGameLog(student.name, netGain, `📦 宝箱トレジャー大当たり（${bet}ptが2.5倍の${payout}ptに！）`, true);
+                resText.innerHTML = `<span class="text-emerald-600">💎 大当たり！2.5倍の ${payout}pt 獲得！（実質 +${netGain}pt）</span>`;
+                playSuccessSound();
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
+                }
+                showToast(`宝箱大当たり！${payout}pt 獲得しました！`);
+            } else {
+                recordGameLog(student.name, -bet, `📦 宝箱トレジャー失敗（${bet}pt没収）`, false);
+                resText.innerHTML = `<span class="text-rose-600">💨 ハズレ！空っぽでした...（-${bet}pt 没収）</span>`;
+                playLoseSound();
+                showToast(`残念！ハズレの宝箱でした（-${bet}pt）`, false);
+            }
+
+            saveData();
+        }
+
+        // --- 3. ハイ＆ロー（倍々ダブルアップ） ---
+        function formatCardLabel(val) {
+            if (val === 1) return 'A (1)';
+            if (val === 11) return 'J (11)';
+            if (val === 12) return 'Q (12)';
+            if (val === 13) return 'K (13)';
+            return String(val);
+        }
+
+        function resetHighLowUI() {
+            const setupBox = document.getElementById('highlow-setup-box');
+            const playControls = document.getElementById('highlow-play-controls');
+            const curCard = document.getElementById('highlow-current-card');
+            const nextCard = document.getElementById('highlow-next-card');
+            const statusText = document.getElementById('highlow-status-text');
+            if (!setupBox || !playControls) return;
+
+            setupBox.classList.remove('hidden');
+            playControls.classList.add('hidden');
+            curCard.innerText = '?';
+            nextCard.innerText = '?';
+            statusText.innerText = '賭けポイントを決めてスタートしよう！（同じ数字は引き分け継続）';
+        }
+
+        function startHighLowGame() {
+            const student = getActiveGameStudent();
+            if (!student) return;
+
+            const bet = validateGameBet('highlow-bet-input', student);
+            if (bet === null) return;
+
+            student.points -= bet;
+            persistOnly();
+            document.getElementById('student-my-points').innerText = student.points;
+            document.getElementById('game-current-points').innerText = student.points;
+
+            const firstCard = Math.floor(Math.random() * 13) + 1;
+            gameState.highLowActive = true;
+            gameState.highLowBet = bet;
+            gameState.highLowPot = bet;
+            gameState.highLowStreak = 0;
+            gameState.highLowCurrentVal = firstCard;
+
+            document.getElementById('highlow-setup-box').classList.add('hidden');
+            document.getElementById('highlow-play-controls').classList.remove('hidden');
+
+            const cashoutBtn = document.getElementById('btn-highlow-cashout');
+            cashoutBtn.disabled = true;
+            cashoutBtn.innerText = `💰 1回勝つと賞金確定できます（現在ベット: ${bet}pt）`;
+
+            document.getElementById('highlow-current-card').innerText = formatCardLabel(firstCard);
+            document.getElementById('highlow-next-card').innerText = '?';
+            document.getElementById('highlow-status-text').innerHTML = `<span class="text-purple-700">現在のカードは <strong>${formatCardLabel(firstCard)}</strong>！次は HIGH か LOW か？</span>`;
+        }
+
+        function guessHighLow(direction) {
+            if (!gameState.highLowActive) return;
+            const student = getActiveGameStudent();
+            if (!student) return;
+
+            const prevVal = gameState.highLowCurrentVal;
+            const nextVal = Math.floor(Math.random() * 13) + 1;
+
+            const nextCardEl = document.getElementById('highlow-next-card');
+            nextCardEl.classList.remove('animate-pop');
+            void nextCardEl.offsetWidth;
+            nextCardEl.classList.add('animate-pop');
+            nextCardEl.innerText = formatCardLabel(nextVal);
+
+            // 同じ数字は引き分け（継続）
+            if (nextVal === prevVal) {
+                document.getElementById('highlow-status-text').innerHTML = `<span class="text-amber-600">🤝 同じ数字（${formatCardLabel(nextVal)}）で引き分け！もう一度選ぼう</span>`;
+                showToast('同じ数字で引き分け！もう1回チャンス！');
+                return;
+            }
+
+            const isWin = (direction === 'high' && nextVal > prevVal) || (direction === 'low' && nextVal < prevVal);
+
+            if (isWin) {
+                gameState.highLowStreak += 1;
+                gameState.highLowPot *= 2;
+                gameState.highLowCurrentVal = nextVal;
+                document.getElementById('highlow-current-card').innerText = formatCardLabel(nextVal);
+                playSuccessSound();
+
+                // 最大4連勝（16倍）で自動確定
+                if (gameState.highLowStreak >= 4) {
+                    const finalPot = gameState.highLowPot;
+                    const netGain = finalPot - gameState.highLowBet;
+                    student.points += finalPot;
+                    recordGameLog(student.name, netGain, `🃏 ハイ＆ロー4連勝達成！（${gameState.highLowBet}ptが16倍の${finalPot}ptに！）`, true);
+                    gameState.highLowActive = false;
+                    document.getElementById('highlow-setup-box').classList.remove('hidden');
+                    document.getElementById('highlow-play-controls').classList.add('hidden');
+                    document.getElementById('highlow-status-text').innerHTML = `<span class="text-emerald-600">👑 4連勝パーフェクト！16倍の ${finalPot}pt を自動獲得しました！</span>`;
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 130, spread: 80, origin: { y: 0.6 } });
+                    }
+                    showToast(`4連勝達成！16倍の ${finalPot}pt 獲得！`);
+                    saveData();
+                    return;
+                }
+
+                const cashoutBtn = document.getElementById('btn-highlow-cashout');
+                cashoutBtn.disabled = false;
+                cashoutBtn.innerText = `💰 ここでやめて ${gameState.highLowPot}pt を受け取る（${Math.pow(2, gameState.highLowStreak)}倍確定）`;
+                document.getElementById('highlow-status-text').innerHTML = `<span class="text-emerald-600">🎉 ${gameState.highLowStreak}連勝！賞金が ${gameState.highLowPot}pt に倍増！続行する？受け取る？</span>`;
+            } else {
+                const lostBet = gameState.highLowBet;
+                recordGameLog(student.name, -lostBet, `🃏 ハイ＆ロー失敗（${formatCardLabel(prevVal)} → ${formatCardLabel(nextVal)} / -${lostBet}pt没収）`, false);
+                gameState.highLowActive = false;
+                document.getElementById('highlow-setup-box').classList.remove('hidden');
+                document.getElementById('highlow-play-controls').classList.add('hidden');
+                document.getElementById('highlow-status-text').innerHTML = `<span class="text-rose-600">💥 失敗！${formatCardLabel(prevVal)} → ${formatCardLabel(nextVal)} でした（${lostBet}pt没収）</span>`;
+                playLoseSound();
+                showToast(`ハイ＆ロー失敗！${lostBet}pt 没収されました`, false);
+                saveData();
+            }
+        }
+
+        function cashOutHighLow() {
+            if (!gameState.highLowActive || gameState.highLowStreak < 1) return;
+            const student = getActiveGameStudent();
+            if (!student) return;
+
+            const payout = gameState.highLowPot;
+            const netGain = payout - gameState.highLowBet;
+            student.points += payout;
+            recordGameLog(student.name, netGain, `🃏 ハイ＆ロー${gameState.highLowStreak}連勝で確定！（${gameState.highLowBet}pt → ${payout}pt獲得）`, true);
+
+            gameState.highLowActive = false;
+            document.getElementById('highlow-setup-box').classList.remove('hidden');
+            document.getElementById('highlow-play-controls').classList.add('hidden');
+            document.getElementById('highlow-status-text').innerHTML = `<span class="text-emerald-600">💰 ナイス判断！${payout}pt を確定して受け取りました（実質 +${netGain}pt）</span>`;
+
+            playSuccessSound();
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 80, spread: 65, origin: { y: 0.7 } });
+            }
+            showToast(`${payout}pt を確定して受け取りました！`);
+            saveData();
+        }
 
         router();
     </script>
