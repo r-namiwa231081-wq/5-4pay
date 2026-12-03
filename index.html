@@ -606,7 +606,7 @@
     <!-- フッター -->
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
         <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
-            <span>ClassPoints PRO &copy; 2026</span>
+            <span>ClassPoints PRO v3.0（投資＆ゲーム搭載版） &copy; 2026</span>
             <button onclick="openPinModal()" class="text-slate-400 hover:text-indigo-600 font-bold transition">
                 <i class="fa-solid fa-user-lock mr-1"></i>先生用ログイン
             </button>
@@ -854,58 +854,6 @@
             router();
         }
 
-        // リアルタイム同期（全体データ＋交換申請データ）
-        if (isFirebaseEnabled && db) {
-            db.ref('class_points_pro').on('value', (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    appData = normalizeAppData(data);
-                    checkAndProcessMaturedInvestments(true);
-                } else {
-                    appData = getInitialDefaultData();
-                    db.ref('class_points_pro').set(appData);
-                }
-                router();
-            });
-
-            // 📩 生徒からの申請をリアルタイム受信
-            db.ref('requests').on('value', (snapshot) => {
-                const requests = snapshot.val();
-                const listElement = document.getElementById('request-list');
-                if (!listElement) return;
-
-                listElement.innerHTML = '';
-                if (!requests) {
-                    listElement.innerHTML = '<p class="text-slate-400 text-xs">現在、新しい申請はありません。</p>';
-                    return;
-                }
-
-                let pendingCount = 0;
-                for (let id in requests) {
-                    const req = requests[id];
-                    if (req && req.status === 'pending') {
-                        pendingCount++;
-                        listElement.innerHTML += `
-                            <div class="p-3 bg-slate-50 rounded-xl mb-2 flex justify-between items-center border border-slate-200">
-                                <div>
-                                    <span class="font-bold text-indigo-600">${req.studentName}</span> さん：
-                                    <span class="font-bold text-slate-800">${req.itemName}</span> (${req.cost}pt)
-                                </div>
-                                <button onclick="approveRequest('${id}', ${req.studentId}, ${req.cost}, '${req.studentName}', '${req.itemName}')" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-emerald-700 shadow transition">承認する</button>
-                            </div>
-                        `;
-                    }
-                }
-                if (pendingCount === 0) {
-                    listElement.innerHTML = '<p class="text-slate-400 text-xs">現在、新しい申請はありません。</p>';
-                }
-            });
-        } else {
-            const stored = localStorage.getItem('class_points_pro_data');
-            appData = stored ? normalizeAppData(JSON.parse(stored)) : getInitialDefaultData();
-            checkAndProcessMaturedInvestments(true);
-        }
-
         // 定期的な満期チェック（15秒ごと）
         setInterval(() => {
             if (checkAndProcessMaturedInvestments(true)) {
@@ -1034,47 +982,6 @@
             } catch (e) {
                 console.warn("Firebase listener error:", e);
             }
-        }
-
-        window.addEventListener('hashchange', router);
-
-        function navigateHome() {
-            if (!window.location.hash.startsWith('#student=')) {
-                window.location.hash = '';
-            }
-        }
-
-        function openPinModal() {
-            document.getElementById('pin-modal').classList.remove('hidden');
-            document.getElementById('pin-input').value = '';
-            document.getElementById('pin-error').classList.add('hidden');
-            document.getElementById('pin-input').focus();
-        }
-
-        function closePinModal() {
-            document.getElementById('pin-modal').classList.add('hidden');
-            if (window.location.hash === '#admin' && !isAdminAuthenticated) {
-                window.location.hash = '';
-            }
-        }
-
-        function verifyPin() {
-            const pin = document.getElementById('pin-input').value;
-            if (pin === appData.pin) {
-                isAdminAuthenticated = true;
-                closePinModal();
-                window.location.hash = '#admin';
-                showToast('先生モードにログインしました');
-                router();
-            } else {
-                document.getElementById('pin-error').classList.remove('hidden');
-            }
-        }
-
-        function lockAdmin() {
-            isAdminAuthenticated = false;
-            window.location.hash = '';
-            showToast('ログアウトしました');
         }
 
         function changePin() {
@@ -1395,6 +1302,7 @@
                 date: now.toLocaleString('ja-JP'),
                 type: 'invest',
                 studentName: student.name,
+                rewardTitle: `ポイント投資（1ヶ月後に ${returnAmount}pt 予定）`,
                 amount: -amount,
                 reason: `ポイント投資（1ヶ月後に ${returnAmount}pt 予定）`
             });
@@ -1427,6 +1335,7 @@
                     date: new Date().toLocaleString('ja-JP'),
                     type: 'invest_return',
                     studentName: inv.studentName,
+                    rewardTitle: `投資満期リターン（${inv.amount}ptが2倍に成長！）`,
                     amount: payout,
                     reason: `投資満期リターン（${inv.amount}ptが2倍に成長！）`
                 });
@@ -1686,7 +1595,7 @@
 
             // 運用中の投資情報
             const myActiveInvestments = (appData.investments || []).filter(
-                inv => inv.studentId === student.id && inv.status === 'active'
+                inv => Number(inv.studentId) === Number(student.id) && inv.status === 'active'
             );
 
             const investingBadge = document.getElementById('student-investing-badge');
@@ -1789,9 +1698,9 @@
                 myLogs.innerHTML = studentLogs.map(l => {
                     let titleText = '';
                     if (l.type === 'grant' || l.type === 'invest' || l.type === 'invest_return' || l.type === 'game_win' || l.type === 'game_lose') {
-                        titleText = l.reason;
+                        titleText = l.reason || l.rewardTitle || 'ポイント履歴';
                     } else {
-                        titleText = 'サービス利用: ' + l.rewardTitle;
+                        titleText = l.rewardTitle ? ('サービス利用: ' + l.rewardTitle) : (l.reason || 'ポイント利用');
                     }
                     return `
                         <div class="p-3 bg-slate-50 rounded-xl text-xs flex justify-between items-center border border-slate-100 gap-2">
@@ -1914,19 +1823,19 @@
             const allLogs = document.getElementById('all-logs-list');
             allLogs.innerHTML = (appData.logs || []).map(l => {
                 let badgeColor = 'text-amber-600';
-                let descText = '「' + l.rewardTitle + '」と交換';
+                let descText = l.rewardTitle ? ('「' + l.rewardTitle + '」と交換') : (l.reason || 'ポイント履歴');
                 if (l.type === 'grant') {
                     badgeColor = 'text-indigo-600';
-                    descText = l.reason;
+                    descText = l.reason || 'ポイント配布';
                 } else if (l.type === 'invest' || l.type === 'invest_return') {
                     badgeColor = 'text-emerald-600';
-                    descText = l.reason;
+                    descText = l.reason || l.rewardTitle || 'ポイント投資';
                 } else if (l.type === 'game_win') {
                     badgeColor = 'text-purple-600';
-                    descText = l.reason;
+                    descText = l.reason || l.rewardTitle || 'ゲーム勝利';
                 } else if (l.type === 'game_lose') {
                     badgeColor = 'text-rose-600';
-                    descText = l.reason;
+                    descText = l.reason || l.rewardTitle || 'ゲーム挑戦';
                 }
                 return `
                     <div class="p-3 text-xs flex justify-between items-center hover:bg-slate-50 transition gap-2">
@@ -2079,8 +1988,22 @@
                 date: new Date().toLocaleString('ja-JP'),
                 type: isWin ? 'game_win' : 'game_lose',
                 studentName: studentName,
+                rewardTitle: reason,
                 amount: amount,
                 reason: reason
+            });
+        }
+
+        function flashPointsWonUI(newPoints) {
+            const mainPtsEl = document.getElementById('student-my-points');
+            const gamePtsEl = document.getElementById('game-current-points');
+            [mainPtsEl, gamePtsEl].forEach(el => {
+                if (!el) return;
+                el.innerText = newPoints;
+                el.classList.add('text-emerald-300', 'scale-110', 'transition-transform');
+                setTimeout(() => {
+                    el.classList.remove('text-emerald-300', 'scale-110');
+                }, 900);
             });
         }
 
@@ -2094,10 +2017,12 @@
             if (bet === null) return;
 
             gameState.coinFlipping = true;
-            student.points -= bet;
-            persistOnly();
-            document.getElementById('student-my-points').innerText = student.points;
-            document.getElementById('game-current-points').innerText = student.points;
+            const targetStudentId = Number(student.id);
+
+            // 演出中は画面上の残高のみ仮減算表示（Firebase同期による参照ズレを防止）
+            const tempRemaining = Math.max(0, student.points - bet);
+            document.getElementById('student-my-points').innerText = tempRemaining;
+            document.getElementById('game-current-points').innerText = tempRemaining;
 
             const coinEl = document.getElementById('coin-visual');
             const resText = document.getElementById('coin-result-text');
@@ -2111,31 +2036,41 @@
             subText.innerText = `${bet}pt ベット中`;
 
             setTimeout(() => {
+                // 勝敗確定時に最新の生徒データを再取得して確実にポイントを反映
+                const latestStudent = (appData.students || []).find(s => Number(s.id) === targetStudentId);
+                if (!latestStudent) {
+                    gameState.coinFlipping = false;
+                    return;
+                }
+
+                const actualBet = Math.min(bet, latestStudent.points);
                 const outcome = Math.random() < 0.5 ? 'heads' : 'tails';
                 const isWin = outcome === choice;
                 coinEl.innerText = outcome === 'heads' ? '☀️' : '🌙';
 
                 if (isWin) {
-                    const payout = bet * 2;
-                    student.points += payout;
-                    recordGameLog(student.name, bet, `🪙 コイントス勝利（${bet}ptが2倍の${payout}ptに！）`, true);
-                    resText.innerHTML = `<span class="text-emerald-600">🎉 大当たり！${outcome === 'heads' ? 'オモテ' : 'ウラ'}が出ました！（+${bet}pt）</span>`;
-                    subText.innerText = `${payout}pt 獲得して残高が ${student.points}pt になりました！`;
+                    const payout = actualBet * 2;
+                    latestStudent.points += actualBet; // 賭け金分がそのまま純増（実質2倍リターン）
+                    recordGameLog(latestStudent.name, actualBet, `🪙 コイントス勝利（${actualBet}ptが2倍の${payout}ptに！）`, true);
+                    resText.innerHTML = `<span class="text-emerald-600">🎉 大当たり！${outcome === 'heads' ? 'オモテ' : 'ウラ'}が出ました！（+${actualBet}pt）</span>`;
+                    subText.innerText = `${payout}pt 獲得して残高が ${latestStudent.points}pt になりました！`;
                     playSuccessSound();
                     if (typeof confetti === 'function') {
                         confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
                     }
-                    showToast(`コイントス勝利！+${bet}pt 増えました！`);
+                    showToast(`コイントス勝利！+${actualBet}pt 増えました！`);
                 } else {
-                    recordGameLog(student.name, -bet, `🪙 コイントス失敗（${bet}pt没収）`, false);
-                    resText.innerHTML = `<span class="text-rose-600">💦 残念！${outcome === 'heads' ? 'オモテ' : 'ウラ'}でした...（-${bet}pt）</span>`;
-                    subText.innerText = `賭けた ${bet}pt は没収されました`;
+                    latestStudent.points = Math.max(0, latestStudent.points - actualBet);
+                    recordGameLog(latestStudent.name, -actualBet, `🪙 コイントス失敗（${actualBet}pt没収）`, false);
+                    resText.innerHTML = `<span class="text-rose-600">💦 残念！${outcome === 'heads' ? 'オモテ' : 'ウラ'}でした...（-${actualBet}pt）</span>`;
+                    subText.innerText = `賭けた ${actualBet}pt は没収されました`;
                     playLoseSound();
-                    showToast(`残念！コイントス外れ（-${bet}pt）`, false);
+                    showToast(`残念！コイントス外れ（-${actualBet}pt）`, false);
                 }
 
                 gameState.coinFlipping = false;
                 saveData();
+                if (isWin) flashPointsWonUI(latestStudent.points);
             }, 850);
         }
 
@@ -2186,8 +2121,8 @@
 
         function pickTreasureBox(pickedIdx) {
             if (!gameState.treasureActive) return;
-            const student = getActiveGameStudent();
-            if (!student) return;
+            const latestStudent = getActiveGameStudent();
+            if (!latestStudent) return;
 
             const bet = gameState.treasureBet;
             const winIdx = gameState.treasureWinningIndex;
@@ -2214,8 +2149,8 @@
             }).join('');
 
             if (isWin) {
-                student.points += payout;
-                recordGameLog(student.name, netGain, `📦 宝箱トレジャー大当たり（${bet}ptが2.5倍の${payout}ptに！）`, true);
+                latestStudent.points += payout;
+                recordGameLog(latestStudent.name, netGain, `📦 宝箱トレジャー大当たり（${bet}ptが2.5倍の${payout}ptに！）`, true);
                 resText.innerHTML = `<span class="text-emerald-600">💎 大当たり！2.5倍の ${payout}pt 獲得！（実質 +${netGain}pt）</span>`;
                 playSuccessSound();
                 if (typeof confetti === 'function') {
@@ -2223,13 +2158,14 @@
                 }
                 showToast(`宝箱大当たり！${payout}pt 獲得しました！`);
             } else {
-                recordGameLog(student.name, -bet, `📦 宝箱トレジャー失敗（${bet}pt没収）`, false);
+                recordGameLog(latestStudent.name, -bet, `📦 宝箱トレジャー失敗（${bet}pt没収）`, false);
                 resText.innerHTML = `<span class="text-rose-600">💨 ハズレ！空っぽでした...（-${bet}pt 没収）</span>`;
                 playLoseSound();
                 showToast(`残念！ハズレの宝箱でした（-${bet}pt）`, false);
             }
 
             saveData();
+            if (isWin) flashPointsWonUI(latestStudent.points);
         }
 
         // --- 3. ハイ＆ロー（倍々ダブルアップ） ---
@@ -2289,8 +2225,8 @@
 
         function guessHighLow(direction) {
             if (!gameState.highLowActive) return;
-            const student = getActiveGameStudent();
-            if (!student) return;
+            const latestStudent = getActiveGameStudent();
+            if (!latestStudent) return;
 
             const prevVal = gameState.highLowCurrentVal;
             const nextVal = Math.floor(Math.random() * 13) + 1;
@@ -2321,8 +2257,8 @@
                 if (gameState.highLowStreak >= 4) {
                     const finalPot = gameState.highLowPot;
                     const netGain = finalPot - gameState.highLowBet;
-                    student.points += finalPot;
-                    recordGameLog(student.name, netGain, `🃏 ハイ＆ロー4連勝達成！（${gameState.highLowBet}ptが16倍の${finalPot}ptに！）`, true);
+                    latestStudent.points += finalPot;
+                    recordGameLog(latestStudent.name, netGain, `🃏 ハイ＆ロー4連勝達成！（${gameState.highLowBet}ptが16倍の${finalPot}ptに！）`, true);
                     gameState.highLowActive = false;
                     document.getElementById('highlow-setup-box').classList.remove('hidden');
                     document.getElementById('highlow-play-controls').classList.add('hidden');
@@ -2332,6 +2268,7 @@
                     }
                     showToast(`4連勝達成！16倍の ${finalPot}pt 獲得！`);
                     saveData();
+                    flashPointsWonUI(latestStudent.points);
                     return;
                 }
 
@@ -2341,7 +2278,7 @@
                 document.getElementById('highlow-status-text').innerHTML = `<span class="text-emerald-600">🎉 ${gameState.highLowStreak}連勝！賞金が ${gameState.highLowPot}pt に倍増！続行する？受け取る？</span>`;
             } else {
                 const lostBet = gameState.highLowBet;
-                recordGameLog(student.name, -lostBet, `🃏 ハイ＆ロー失敗（${formatCardLabel(prevVal)} → ${formatCardLabel(nextVal)} / -${lostBet}pt没収）`, false);
+                recordGameLog(latestStudent.name, -lostBet, `🃏 ハイ＆ロー失敗（${formatCardLabel(prevVal)} → ${formatCardLabel(nextVal)} / -${lostBet}pt没収）`, false);
                 gameState.highLowActive = false;
                 document.getElementById('highlow-setup-box').classList.remove('hidden');
                 document.getElementById('highlow-play-controls').classList.add('hidden');
@@ -2354,13 +2291,13 @@
 
         function cashOutHighLow() {
             if (!gameState.highLowActive || gameState.highLowStreak < 1) return;
-            const student = getActiveGameStudent();
-            if (!student) return;
+            const latestStudent = getActiveGameStudent();
+            if (!latestStudent) return;
 
             const payout = gameState.highLowPot;
             const netGain = payout - gameState.highLowBet;
-            student.points += payout;
-            recordGameLog(student.name, netGain, `🃏 ハイ＆ロー${gameState.highLowStreak}連勝で確定！（${gameState.highLowBet}pt → ${payout}pt獲得）`, true);
+            latestStudent.points += payout;
+            recordGameLog(latestStudent.name, netGain, `🃏 ハイ＆ロー${gameState.highLowStreak}連勝で確定！（${gameState.highLowBet}pt → ${payout}pt獲得）`, true);
 
             gameState.highLowActive = false;
             document.getElementById('highlow-setup-box').classList.remove('hidden');
@@ -2373,6 +2310,7 @@
             }
             showToast(`${payout}pt を確定して受け取りました！`);
             saveData();
+            flashPointsWonUI(latestStudent.points);
         }
 
         router();
