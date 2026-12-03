@@ -97,12 +97,12 @@
                     <!-- 投資中サマリーバッジ -->
                     <div id="student-investing-badge" class="hidden bg-emerald-500/20 backdrop-blur-md border border-emerald-300/30 px-4 py-3 rounded-2xl flex items-center justify-between sm:justify-start space-x-3">
                         <div class="bg-emerald-400/20 p-2 rounded-xl text-emerald-300">
-                            <i class="fa-solid fa-seedling text-lg"></i>
+                            <i class="fa-solid fa-chart-line text-lg"></i>
                         </div>
                         <div>
-                            <span class="text-[10px] font-bold text-emerald-200 block">投資運用中（満期2倍）</span>
+                            <span class="text-[10px] font-bold text-emerald-200 block">株式ポートフォリオ評価額</span>
                             <div class="text-sm font-black text-white">
-                                <span id="student-investing-amount">0</span>pt → <span id="student-investing-return" class="text-amber-300">0</span>pt
+                                元本 <span id="student-investing-amount">0</span>pt → 時価 <span id="student-investing-return" class="text-amber-300">0</span>pt
                             </div>
                         </div>
                     </div>
@@ -119,19 +119,45 @@
             </div>
 
             <!-- 運用中のポイント投資セクション -->
-            <div id="student-active-investments-section" class="hidden bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-5 shadow-sm space-y-3">
+            <div id="student-active-investments-section" class="hidden bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-5 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <h3 class="text-base font-black text-emerald-900 flex items-center space-x-2">
                         <span class="bg-emerald-600 text-white w-7 h-7 rounded-xl flex items-center justify-center text-xs shadow-sm">
                             <i class="fa-solid fa-chart-line"></i>
                         </span>
-                        <span>運用中のポイント投資（1ヶ月後に2倍リターン）</span>
+                        <span>保有中の株式ポートフォリオ（いつでも売却OK・30日保有で+15%ボーナス）</span>
                     </h3>
                     <span class="text-xs font-bold text-emerald-700 bg-white/80 px-3 py-1 rounded-full border border-emerald-200">
-                        満期になると自動的に2倍で残高に戻ります
+                        元本割れ下限 0.5倍保証 ／ 売り時は自分で決定！
                     </span>
                 </div>
-                <div id="student-active-investments-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+                <!-- リアル世界データ連動ステータスバー -->
+                <div id="real-market-ticker" class="bg-white/90 backdrop-blur-sm border border-emerald-200/80 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-sky-100 text-sky-600 w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0">
+                            <i id="market-weather-icon" class="fa-solid fa-earth-asia"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[10px] font-black bg-sky-600 text-white px-2 py-0.5 rounded-full">REAL MARKET 連動中</span>
+                                <span id="market-source-label" class="text-xs font-bold text-slate-700">世界の気象・為替データを取得中...</span>
+                            </div>
+                            <p id="market-detail-text" class="text-[11px] text-slate-500 mt-0.5">実際の天気・気温・ドル円レートが各銘柄の株価にリアルタイム影響します</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between md:justify-end space-x-3 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+                        <div class="text-left md:text-right">
+                            <span class="text-[10px] font-bold text-slate-400 block">本日の市場ムード</span>
+                            <span id="market-daily-impact" class="text-sm font-black text-emerald-600">+0.0%</span>
+                        </div>
+                        <button type="button" onclick="refreshRealWorldMarketData(true)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-[11px] font-bold transition" title="最新データを再取得">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="student-active-investments-list" class="grid sm:grid-cols-2 gap-4"></div>
             </div>
 
             <div class="grid md:grid-cols-3 gap-6">
@@ -255,28 +281,32 @@
                     <div class="space-y-1">
                         <h3 class="font-black text-lg flex items-center space-x-2">
                             <i class="fa-solid fa-chart-line text-amber-300"></i>
-                            <span>クラス全体のポイント投資状況（1ヶ月後に2倍）</span>
+                            <span>クラス全体の株式投資状況（4銘柄・随時売却＆30日長期ボーナス）</span>
                         </h3>
-                        <p class="text-xs text-emerald-100">生徒が投資したポイントは1ヶ月後の満期日に自動的に2倍になって各生徒へ返還されます。</p>
+                        <p class="text-xs text-emerald-100">生徒は4つの銘柄から選んで投資し、好きなタイミングで売却できます（元本割れ最大0.5倍まで／30日保有で+15%ボーナス）。</p>
                     </div>
                     <button onclick="simulateAllMaturity()" class="whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-indigo-950 font-black px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-1.5">
                         <i class="fa-solid fa-forward-fast"></i>
-                        <span>全件1ヶ月経過をシミュレート（即時満期テスト）</span>
+                        <span>全件30日満期ボーナスをシミュレート</span>
                     </button>
                 </div>
 
                 <!-- 投資サマリーカード -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                        <span class="text-xs font-bold text-slate-400 block">現在の運用中件数</span>
+                        <span class="text-xs font-bold text-slate-400 block">現在の保有銘柄数</span>
                         <div class="text-2xl font-black text-emerald-600 mt-1"><span id="admin-inv-stat-count">0</span> <span class="text-xs text-slate-500">件</span></div>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                        <span class="text-xs font-bold text-slate-400 block">運用中の預かり合計</span>
+                        <span class="text-xs font-bold text-slate-400 block">投資元本合計</span>
                         <div class="text-2xl font-black text-indigo-600 mt-1"><span id="admin-inv-stat-principal">0</span> <span class="text-xs text-slate-500">pt</span></div>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                        <span class="text-xs font-bold text-slate-400 block">満期返還予定合計（2倍）</span>
+                        <span class="text-xs font-bold text-slate-400 block">現在の時価評価合計</span>
+                        <div class="text-2xl font-black text-teal-600 mt-1"><span id="admin-inv-stat-current-val">0</span> <span class="text-xs text-slate-500">pt</span></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-bold text-slate-400 block">満期ボーナス込見込（+15%）</span>
                         <div class="text-2xl font-black text-amber-600 mt-1"><span id="admin-inv-stat-payout">0</span> <span class="text-xs text-slate-500">pt</span></div>
                     </div>
                 </div>
@@ -284,8 +314,8 @@
                 <!-- 投資一覧 -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-4 border-b border-slate-200 font-bold text-slate-700 text-sm flex justify-between items-center">
-                        <span>全生徒の投資履歴・運用ステータス</span>
-                        <span class="text-xs text-slate-400 font-normal">個別テストボタンで1件ずつの満期テストも可能</span>
+                        <span>全生徒の株式売買・保有ステータス</span>
+                        <span class="text-xs text-slate-400 font-normal">+1日進めるボタンや満期テストで動作確認できます</span>
                     </div>
                     <div id="admin-investments-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
                 </div>
@@ -398,23 +428,17 @@
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
         <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
             <span>ClassPoints PRO &copy; 2026</span>
-            <button onclick="openPinModal()" class="text-slate-400 hover:text-indigo-600 font-bold transition">
-                <i class="fa-solid fa-user-lock mr-1"></i>先生用ログイン
-            </button>
-        </div>
-    </footer>
-
-    <!-- ポイント投資モーダル -->
-    <div id="invest-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl p-6 max-w-md w-full space-y-5 border border-emerald-100">
+    <!-- ポイント投資モーダル（銘柄選択＆数量入力） -->
+    <div id="invest-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl p-6 max-w-lg w-full space-y-4 border border-emerald-100 my-auto">
             <div class="flex justify-between items-start">
                 <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                    <div class="w-11 h-11 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                     <div>
-                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">1ヶ月後に2倍リターン！</span>
-                        <h3 class="text-lg font-black text-slate-800 mt-0.5">ポイント投資</h3>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">いつでも売却OK ／ 30日保有で+15%ボーナス</span>
+                        <h3 class="text-lg font-black text-slate-800 mt-0.5">株式投資（銘柄をえらぶ）</h3>
                     </div>
                 </div>
                 <button onclick="closeInvestModal()" class="text-slate-400 hover:text-slate-600 p-1">
@@ -422,19 +446,25 @@
                 </button>
             </div>
 
-            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex justify-between items-center">
-                <span class="text-xs font-bold text-slate-500">いま使えるポイント</span>
-                <span class="text-base font-black text-indigo-600"><span id="invest-modal-available">0</span> pt</span>
+            <!-- ステップ1: 4つの銘柄選択 -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-black text-slate-700">① 投資する会社（銘柄）を選択</span>
+                    <span class="text-[11px] font-bold text-slate-400">所持: <strong class="text-indigo-600" id="invest-modal-available">0</strong> pt</span>
+                </div>
+                <div id="invest-stock-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                <div id="invest-selected-stock-detail" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 leading-relaxed"></div>
             </div>
 
+            <!-- ステップ2: 投資金額入力 -->
             <div class="space-y-2">
-                <label for="invest-amount-input" class="block text-xs font-bold text-slate-600">投資するポイント数を入力</label>
+                <label for="invest-amount-input" class="block text-xs font-black text-slate-700">② 投資するポイント数を入力</label>
                 <div class="relative">
-                    <input type="number" id="invest-amount-input" min="1" step="1" oninput="updateInvestPreview()" placeholder="10" class="w-full border-2 border-emerald-200 focus:border-emerald-500 rounded-2xl px-4 py-3 text-2xl font-black text-slate-800 focus:outline-none pr-12">
+                    <input type="number" id="invest-amount-input" min="1" step="1" oninput="updateInvestPreview()" placeholder="10" class="w-full border-2 border-emerald-200 focus:border-emerald-500 rounded-2xl px-4 py-2.5 text-2xl font-black text-slate-800 focus:outline-none pr-12">
                     <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">pt</span>
                 </div>
                 <!-- クイック選択ボタン -->
-                <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="setQuickInvestAmount('10')" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
                         10 pt
                     </button>
@@ -449,20 +479,23 @@
             </div>
 
             <!-- リアルタイムシミュレーション表示 -->
-            <div class="bg-gradient-to-br from-emerald-50 to-amber-50/60 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+            <div class="bg-gradient-to-br from-emerald-50 to-amber-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
                 <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-slate-600">今回の投資額</span>
+                    <span class="font-bold text-slate-600">今回の投資元本</span>
                     <span class="font-black text-slate-800"><span id="invest-preview-principal">0</span> pt</span>
                 </div>
                 <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-slate-600">1ヶ月後の満期日</span>
+                    <span class="font-bold text-slate-600">元本割れ保証ライン（最大0.5倍まで）</span>
+                    <span class="font-black text-rose-600">最低 <span id="invest-preview-floor">0</span> pt は保証</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-slate-600">30日満期日（長期ボーナス+15%対象）</span>
                     <span id="invest-preview-maturity-date" class="font-bold text-emerald-800">---</span>
                 </div>
                 <div class="pt-2 border-t border-emerald-200/80 flex justify-between items-center">
-                    <span class="text-xs font-black text-emerald-900">1ヶ月後の受取予定（2倍）</span>
-                    <div class="text-xl font-black text-emerald-600 flex items-baseline space-x-1">
-                        <span id="invest-preview-return">0</span>
-                        <span class="text-xs font-bold">pt</span>
+                    <span class="text-xs font-black text-emerald-900">1ヶ月後の予想リターン目安</span>
+                    <div class="text-base font-black text-emerald-600">
+                        <span id="invest-preview-return">0 〜 0 pt</span>
                     </div>
                 </div>
             </div>
@@ -473,7 +506,7 @@
                 </button>
                 <button id="btn-confirm-invest" onclick="confirmInvestment()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs shadow-lg shadow-emerald-600/20 transition flex items-center justify-center space-x-1.5">
                     <i class="fa-solid fa-seedling"></i>
-                    <span>この金額で投資する</span>
+                    <span>この株を買う</span>
                 </button>
             </div>
         </div>
@@ -620,13 +653,14 @@
         let qrcodeObj = null;
         let activeInvestStudentId = null;
 
-        // 内部ルーティング状態（iframe/プレビュー環境でもハッシュに依存せず確実に画面遷移）
         function getInitialRouteFromHash() {
             try {
                 const hash = window.location.hash || '';
                 if (hash.startsWith('#student=')) {
                     const id = parseInt(hash.replace('#student=', ''), 10);
-                    if (!isNaN(id)) return { view: 'student', studentId: id };
+                    if (!isNaN(id)) {
+                        return { view: 'student', studentId: id };
+                    }
                 } else if (hash === '#admin') {
                     return { view: 'admin', studentId: null };
                 }
@@ -638,63 +672,451 @@
 
         function enterStudentAccount(studentId) {
             const id = Number(studentId);
+            if (isNaN(id)) return;
             currentRoute = { view: 'student', studentId: id };
             try {
-                window.location.hash = '#student=' + id;
+                window.location.hash = `#student=${id}`;
             } catch (e) {}
             router();
         }
 
-        // リアルタイム同期（全体データ＋交換申請データ）
-        if (isFirebaseEnabled && db) {
-            db.ref('class_points_pro').on('value', (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    appData = normalizeAppData(data);
-                    checkAndProcessMaturedInvestments(true);
-                } else {
-                    appData = getInitialDefaultData();
-                    db.ref('class_points_pro').set(appData);
+        // ==========================================
+        // リアル世界データ連動エンジン（気象 + 為替）
+        // ==========================================
+        let realMarketState = {
+            loaded: false,
+            isLiveApi: false,
+            tokyoTemp: 15.0,
+            miyazakiTemp: 17.5,
+            weatherCode: 1,
+            usdJpy: 150.0,
+            dailyImpactPercent: 1.8,
+            summaryLabel: 'エコ＆マーケット指数（算出中）',
+            detailText: 'リアルデータ取得中...'
+        };
+
+        function getWeatherDescriptionJP(code) {
+            if (code === 0) return { text: '快晴 ☀️', icon: 'fa-sun', bonus: 2.8 };
+            if (code <= 3) return { text: '晴れ時々曇り ⛅', icon: 'fa-cloud-sun', bonus: 1.5 };
+            if (code <= 48) return { text: '霧・曇り ☁️', icon: 'fa-cloud', bonus: -0.6 };
+            if (code <= 67) return { text: '雨 🌧️', icon: 'fa-cloud-rain', bonus: -1.8 };
+            if (code <= 77) return { text: '雪 ❄️', icon: 'fa-snowflake', bonus: 0.9 };
+            return { text: '活発な天気 ⚡', icon: 'fa-bolt', bonus: 2.2 };
+        }
+
+        async function refreshRealWorldMarketData(manual = false) {
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const dateSeed = todayKey.split('-').reduce((acc, v) => acc + parseInt(v, 10), 0);
+
+            try {
+                // 1. Open-Meteo API（東京 & 宮崎都城のリアルタイム気象データ・APIキー不要）
+                // 2. Open Exchange Rates API（リアルタイムUSD/JPY為替レート・APIキー不要）
+                const [weatherRes, fxRes] = await Promise.all([
+                    fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6895,31.7197&longitude=139.6917,131.0616&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FTokyo'),
+                    fetch('https://open.er-api.com/v6/latest/USD')
+                ]);
+
+                if (!weatherRes.ok || !fxRes.ok) throw new Error('API response not ok');
+
+                const weatherData = await weatherRes.json();
+                const fxData = await fxRes.json();
+
+                const tokyoCur = Array.isArray(weatherData) ? weatherData[0].current : weatherData.current;
+                const miyazakiCur = Array.isArray(weatherData) && weatherData[1] ? weatherData[1].current : tokyoCur;
+
+                const tTemp = Number(tokyoCur.temperature_2m ?? 15);
+                const mTemp = Number(miyazakiCur.temperature_2m ?? 17);
+                const wCode = Number(tokyoCur.weather_code ?? 1);
+                const wind = Number(tokyoCur.wind_speed_10m ?? 5);
+                const usdJpy = Number(fxData?.rates?.JPY ?? 150);
+
+                const weatherInfo = getWeatherDescriptionJP(wCode);
+                // 実際の気温・風速・為替端数からリアル連動の市況インパクト(-6.5% 〜 +8.5%)を算出
+                const tempFactor = ((tTemp + mTemp) / 2 - 15) * 0.18;
+                const windFactor = (wind - 8) * 0.12;
+                const fxFraction = ((usdJpy * 100) % 10 - 4.5) * 0.45;
+                const rawImpact = weatherInfo.bonus + tempFactor + windFactor + fxFraction;
+                const clampedImpact = Math.max(-6.5, Math.min(8.5, Number(rawImpact.toFixed(1))));
+
+                realMarketState = {
+                    loaded: true,
+                    isLiveApi: true,
+                    tokyoTemp: tTemp,
+                    miyazakiTemp: mTemp,
+                    weatherCode: wCode,
+                    weatherIcon: weatherInfo.icon,
+                    usdJpy: usdJpy,
+                    dailyImpactPercent: clampedImpact,
+                    summaryLabel: `東京 ${tTemp.toFixed(1)}℃（${weatherInfo.text}） / 宮崎 ${mTemp.toFixed(1)}℃ / 1ドル=${usdJpy.toFixed(2)}円`,
+                    detailText: `実際の気象データ（太陽光・風力指数）と外国為替レート（USD/JPY）をリアルタイム反映中`
+                };
+            } catch (err) {
+                // オフライン・制限時の決定論的リアル連動フォールバック
+                const pseudoWave = Math.sin(dateSeed * 1.7) * 4.2 + Math.cos(dateSeed * 0.9) * 1.8;
+                const clampedImpact = Math.max(-5.5, Math.min(7.5, Number(pseudoWave.toFixed(1))));
+                realMarketState = {
+                    loaded: true,
+                    isLiveApi: false,
+                    tokyoTemp: 14.5,
+                    miyazakiTemp: 16.8,
+                    weatherCode: 1,
+                    weatherIcon: 'fa-chart-area',
+                    usdJpy: 151.2,
+                    dailyImpactPercent: clampedImpact,
+                    summaryLabel: `デイリーエコ＆マーケット指数（${todayKey}）`,
+                    detailText: `日次マーケット波動モデルと連動して毎日の評価額が変動中`
+                };
+            }
+
+            if (manual) {
+                showToast(`最新データを反映しました（本日市況: ${realMarketState.dailyImpactPercent >= 0 ? '+' : ''}${realMarketState.dailyImpactPercent}%）`);
+            }
+            router();
+        }
+
+        // 起動時にリアルデータ取得
+        refreshRealWorldMarketData(false);
+
+        // ==========================================
+        // 4つの株式銘柄マスター定義（元本割れ最大0.5倍まで）
+        // ==========================================
+        const STOCK_CATALOG = {
+            solar: {
+                id: 'solar',
+                icon: '☀️',
+                name: 'おひさまソーラー電力',
+                tag: '安定・お天気連動',
+                riskLabel: 'リスク低〜中',
+                badgeClass: 'bg-amber-100 text-amber-800',
+                minMultEstimate: 1.15,
+                maxMultEstimate: 1.65,
+                dividendRate: 0,
+                desc: '実際の天気・気温データと連動！晴れが続くとジワジワ上がり（1ヶ月で約1.2〜1.6倍目安）、雨の日が多いと少し下がる堅実な株です。'
+            },
+            ai_tech: {
+                id: 'ai_tech',
+                icon: '🚀',
+                name: '未来AI・テック',
+                tag: 'ハイリスク・ハイリターン',
+                riskLabel: 'リスク高（大化け狙い）',
+                badgeClass: 'bg-purple-100 text-purple-800',
+                minMultEstimate: 0.50,
+                maxMultEstimate: 2.80,
+                dividendRate: 0,
+                desc: '為替レートやトレンドに敏感で値動きが激しい！大成功すれば2倍〜2.8倍になることもあれば、タイミングが悪いと最大0.5倍まで元本割れするスリル満点の株です。'
+            },
+            miyazaki_food: {
+                id: 'miyazaki_food',
+                icon: '🌾',
+                name: '地元みやざきフード',
+                tag: '毎週配当金つき',
+                riskLabel: 'リスク低（配当重視）',
+                badgeClass: 'bg-emerald-100 text-emerald-800',
+                minMultEstimate: 1.05,
+                maxMultEstimate: 1.35,
+                dividendRate: 0.05,
+                desc: '株価の値動きは穏やかですが、持っているだけで7日ごと（毎週）に投資元本の5%（最低1pt）が「配当ポイント」として自動でおこづかいのように振り込まれます！'
+            },
+            world_index: {
+                id: 'world_index',
+                icon: '🌍',
+                name: '地球まるごとインデックス',
+                tag: '分散投資パック',
+                riskLabel: 'バランス型',
+                badgeClass: 'bg-sky-100 text-sky-800',
+                minMultEstimate: 1.10,
+                maxMultEstimate: 1.85,
+                dividendRate: 0,
+                desc: '上記3つの会社を少しずつ全部買う分散投資パック！いろんな会社に分けることで大損しにくく、着実な成長が狙える王道の投資です。'
+            }
+        };
+
+        let selectedStockId = 'solar';
+
+        function getStockInfo(stockId) {
+            return STOCK_CATALOG[stockId] || STOCK_CATALOG.solar;
+        }
+
+        // 元本割れ下限（投資額の0.5倍・切り上げ、最低1pt）を計算
+        function getPrincipalFloor(principal) {
+            const p = Math.max(1, Number(principal) || 1);
+            if (p === 1) return 1;
+            return Math.max(1, Math.ceil(p * 0.5));
+        }
+
+        // ==========================================
+        // 銘柄別の株価日次変動＆随時売却・30日ボーナスロジック
+        // ==========================================
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+        function getInvestmentTimestamps(inv) {
+            const maturityTs = Number(inv.maturityTimestamp) || (Date.now() + THIRTY_DAYS_MS);
+            const createdTs = Number(inv.createdTimestamp) || (maturityTs - THIRTY_DAYS_MS);
+            return { createdTs, maturityTs, totalDuration: Math.max(86400000, maturityTs - createdTs) };
+        }
+
+        // 特定の日数時点(dayIndex)での銘柄別株価評価額を計算（元本割れは必ず0.5倍まで）
+        function evaluateAtDay(inv, dayIndex, totalDays) {
+            const principal = Math.max(1, Number(inv.amount) || 1);
+            const floorVal = getPrincipalFloor(principal);
+
+            if (dayIndex <= 0) return principal;
+
+            const stockId = inv.stockId || 'solar';
+            const seed = (Number(inv.id) % 131) * 0.17;
+            const marketBias = (realMarketState.dailyImpactPercent || 0) / 100; // 例: +0.025
+            const progress = Math.min(1.5, dayIndex / Math.max(1, totalDays));
+
+            let rawMultiplier = 1.0;
+
+            if (stockId === 'solar') {
+                // ☀️ おひさまソーラー電力：天気連動＋穏やかな右肩上がり（1ヶ月で1.25〜1.65倍付近）
+                const weatherBonus = (realMarketState.tokyoTemp + realMarketState.miyazakiTemp - 30) * 0.004;
+                const trend = 1.0 + progress * (0.38 + marketBias * 2.2 + weatherBonus);
+                const wave = Math.sin(dayIndex * 0.65 + seed) * 0.07 + Math.cos(dayIndex * 1.15 - seed) * 0.04;
+                rawMultiplier = trend + wave;
+            } else if (stockId === 'ai_tech') {
+                // 🚀 未来AI・テック：値動きが激しいハイリスク・ハイリターン（0.5倍〜2.8倍まで大きく上下）
+                const fxWave = Math.sin((realMarketState.usdJpy || 150) * 0.7 + dayIndex * 0.95 + seed) * 0.48;
+                const techSurge = Math.cos(dayIndex * 1.55 + seed * 1.3) * 0.34;
+                const drift = progress * (0.45 + marketBias * 4.5);
+                rawMultiplier = 1.0 + drift + fxWave + techSurge;
+            } else if (stockId === 'miyazaki_food') {
+                // 🌾 地元みやざきフード：値動きはマイルド（配当が別で毎週入る）
+                const trend = 1.0 + progress * (0.18 + marketBias * 1.2);
+                const gentleWave = Math.sin(dayIndex * 0.55 + seed) * 0.045;
+                rawMultiplier = trend + gentleWave;
+            } else {
+                // 🌍 地球まるごとインデックス：3銘柄の分散平均（急落に強く安定成長）
+                const solarM = 1.0 + progress * (0.38 + marketBias * 2.2) + Math.sin(dayIndex * 0.65 + seed) * 0.07;
+                const techM = 1.0 + progress * (0.45 + marketBias * 4.5) + Math.sin(dayIndex * 0.95 + seed) * 0.38;
+                const foodM = 1.0 + progress * (0.18 + marketBias * 1.2) + Math.sin(dayIndex * 0.55 + seed) * 0.045;
+                rawMultiplier = (solarM * 0.35 + techM * 0.30 + foodM * 0.35);
+            }
+
+            // 元本割れ下限を0.5倍に厳格クランプ（上限は3.2倍）
+            const clampedMultiplier = Math.max(0.5, Math.min(3.2, rawMultiplier));
+            const calculated = Math.round(principal * clampedMultiplier);
+            return Math.max(floorVal, calculated);
+        }
+
+        function getInvestmentValuation(inv) {
+            const { createdTs, maturityTs, totalDuration } = getInvestmentTimestamps(inv);
+            const totalDays = Math.max(1, Math.round(totalDuration / (24 * 60 * 60 * 1000)));
+            const simDays = Number(inv.simulatedDays) || 0;
+
+            const effectiveNow = Date.now() + simDays * 24 * 60 * 60 * 1000;
+            const elapsedMs = Math.max(0, effectiveNow - createdTs);
+            const currentDay = Math.min(totalDays, Math.floor(elapsedMs / (24 * 60 * 60 * 1000)));
+
+            const principal = Number(inv.amount) || 1;
+            const floorVal = getPrincipalFloor(principal);
+            const currentValue = evaluateAtDay(inv, currentDay, totalDays);
+            const prevDayValue = currentDay > 0 ? evaluateAtDay(inv, currentDay - 1, totalDays) : principal;
+            const diffFromPrev = currentValue - prevDayValue;
+            const diffPercentFromPrev = prevDayValue > 0 ? ((diffFromPrev / prevDayValue) * 100) : 0;
+
+            const remainingDays = Math.max(0, totalDays - currentDay);
+            const progressPercent = Math.min(100, Math.round((currentDay / totalDays) * 100));
+
+            // 30日満期まで持ち続けた場合の長期保有ボーナス(+15%)込み金額
+            const bonusAmount = Math.max(1, Math.round(currentValue * 0.15));
+            const valueWithLongTermBonus = currentValue + bonusAmount;
+
+            // 0日目〜現在日までの日次評価額配列（チャート描画用）
+            const series = [];
+            for (let d = 0; d <= currentDay; d++) {
+                series.push({ day: d, value: evaluateAtDay(inv, d, totalDays) });
+            }
+
+            return {
+                principal,
+                floorVal,
+                currentValue,
+                bonusAmount,
+                valueWithLongTermBonus,
+                diffFromPrev,
+                diffPercentFromPrev,
+                currentDay,
+                totalDays,
+                remainingDays,
+                progressPercent,
+                series
+            };
+        }
+
+        // 銘柄が「地元みやざきフード」などの配当株の場合、7日ごとに自動配当を付与する
+        function processStockDividends(inv, currentDay, notify = true) {
+            const stock = getStockInfo(inv.stockId);
+            if (!stock.dividendRate || stock.dividendRate <= 0) return false;
+
+            const eligibleWeeks = Math.floor(currentDay / 7);
+            const alreadyPaidWeeks = Number(inv.paidDividendsCount) || 0;
+
+            if (eligibleWeeks > alreadyPaidWeeks) {
+                const newWeeks = eligibleWeeks - alreadyPaidWeeks;
+                const dividendPerWeek = Math.max(1, Math.round(Number(inv.amount) * stock.dividendRate));
+                const totalNewDividend = dividendPerWeek * newWeeks;
+
+                inv.paidDividendsCount = eligibleWeeks;
+                inv.totalDividendsPaid = (Number(inv.totalDividendsPaid) || 0) + totalNewDividend;
+
+                const student = (appData.students || []).find(s => Number(s.id) === Number(inv.studentId));
+                if (student) {
+                    student.points += totalNewDividend;
                 }
-                router();
-            });
+                if (!Array.isArray(appData.logs)) appData.logs = [];
+                appData.logs.unshift({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    date: new Date().toLocaleString('ja-JP'),
+                    type: 'invest_return',
+                    studentName: inv.studentName,
+                    amount: totalNewDividend,
+                    reason: `🌾 株主配当金（${stock.name}：${eligibleWeeks}週目ボーナス）`
+                });
 
-            // 📩 生徒からの申請をリアルタイム受信
-            db.ref('requests').on('value', (snapshot) => {
-                const requests = snapshot.val();
-                const listElement = document.getElementById('request-list');
-                if (!listElement) return;
-
-                listElement.innerHTML = '';
-                if (!requests) {
-                    listElement.innerHTML = '<p class="text-slate-400 text-xs">現在、新しい申請はありません。</p>';
-                    return;
+                if (notify) {
+                    showToast(`🌾 「${stock.name}」の配当金 +${totalNewDividend}pt が振り込まれました！`);
                 }
+                return true;
+            }
+            return false;
+        }
 
-                let pendingCount = 0;
-                for (let id in requests) {
-                    const req = requests[id];
-                    if (req && req.status === 'pending') {
-                        pendingCount++;
-                        listElement.innerHTML += `
-                            <div class="p-3 bg-slate-50 rounded-xl mb-2 flex justify-between items-center border border-slate-200">
-                                <div>
-                                    <span class="font-bold text-indigo-600">${req.studentName}</span> さん：
-                                    <span class="font-bold text-slate-800">${req.itemName}</span> (${req.cost}pt)
-                                </div>
-                                <button onclick="approveRequest('${id}', ${req.studentId}, ${req.cost}, '${req.studentName}', '${req.itemName}')" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-emerald-700 shadow transition">承認する</button>
-                            </div>
-                        `;
+        // 評価額の推移を表すインラインSVG折れ線グラフを生成（元本ライン＆0.5倍下限ライン付き）
+        function buildInvestmentSparklineSvg(inv, val) {
+            const w = 260;
+            const h = 76;
+            const padX = 10;
+            const padY = 10;
+
+            const minVal = Math.min(val.floorVal * 0.95, ...val.series.map(s => s.value));
+            const maxVal = Math.max(val.principal * 1.4, ...val.series.map(s => s.value) * 1.05);
+            const rangeY = Math.max(1, maxVal - minVal);
+
+            const getX = (day) => padX + (day / Math.max(1, val.totalDays)) * (w - padX * 2);
+            const getY = (v) => (h - padY) - ((v - minVal) / rangeY) * (h - padY * 2);
+
+            const baseY = getY(val.principal).toFixed(1);
+            const floorY = getY(val.floorVal).toFixed(1);
+
+            const points = val.series.map(pt => `${getX(pt.day).toFixed(1)},${getY(pt.value).toFixed(1)}`);
+            const linePointsStr = points.join(' ');
+            const lastPt = val.series[val.series.length - 1];
+            const lastX = getX(lastPt.day).toFixed(1);
+            const lastY = getY(lastPt.value).toFixed(1);
+
+            const isProfit = val.currentValue >= val.principal;
+            const strokeColor = isProfit ? '#34d399' : '#fb7185';
+            const dotColor = isProfit ? '#10b981' : '#f43f5e';
+
+            const areaPointsStr = `${getX(0).toFixed(1)},${h - padY} ${linePointsStr} ${lastX},${h - padY}`;
+            const gradId = `invGrad_${inv.id}`;
+
+            return `
+                <div class="bg-slate-900 rounded-xl p-2.5 text-white space-y-1">
+                    <div class="flex justify-between items-center text-[9px] text-slate-400 font-mono">
+                        <span>購入元本 ${val.principal}pt</span>
+                        <span class="text-rose-300 font-bold">下限保証: ${val.floorVal}pt (0.5倍)</span>
+                    </div>
+                    <svg viewBox="0 0 ${w} ${h}" class="w-full h-16 overflow-visible">
+                        <defs>
+                            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.4"/>
+                                <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- 元本ライン -->
+                        <line x1="${padX}" y1="${baseY}" x2="${w - padX}" y2="${baseY}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />
+                        <!-- 0.5倍下限保証ライン -->
+                        <line x1="${padX}" y1="${floorY}" x2="${w - padX}" y2="${floorY}" stroke="#fb7185" stroke-width="1" stroke-dasharray="2,2" opacity="0.55" />
+                        <!-- 推移エリア＆ライン -->
+                        ${val.series.length > 1 ? `<polygon points="${areaPointsStr}" fill="url(#${gradId})" />` : ''}
+                        ${val.series.length > 1 ? `<polyline fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${linePointsStr}" />` : ''}
+                        <!-- 現在地ドット -->
+                        <circle cx="${lastX}" cy="${lastY}" r="3.8" fill="${dotColor}" stroke="#ffffff" stroke-width="1.5" />
+                    </svg>
+                    <div class="flex justify-between items-center text-[9px] text-slate-400">
+                        <span>保有 ${val.currentDay}日目 / 30日</span>
+                        <span class="text-amber-300 font-bold">30日達成で時価+15%ボーナス</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // いつでも自分の判断で売却（利益確定・損切り）する処理
+        function sellStockInvestment(invId) {
+            if (!Array.isArray(appData.investments)) return;
+            const inv = appData.investments.find(i => Number(i.id) === Number(invId) && i.status === 'active');
+            if (!inv) return;
+
+            const stock = getStockInfo(inv.stockId);
+            const val = getInvestmentValuation(inv);
+            const profit = val.currentValue - val.principal;
+            const profitText = profit >= 0 ? `+${profit}pt の利益！` : `${profit}pt（元本割れ0.5倍保証適用済）`;
+
+            openConfirmModal(
+                '株式の売却確認',
+                `${stock.icon}「${stock.name}」を現在の評価額 ${val.currentValue}pt（元本 ${val.principal}pt ／ ${profitText}）で売却してポイントに戻しますか？`,
+                () => {
+                    inv.status = 'sold';
+                    inv.soldAt = formatDateTimeJP(new Date());
+                    inv.finalPayout = val.currentValue;
+
+                    const student = (appData.students || []).find(s => Number(s.id) === Number(inv.studentId));
+                    if (student) {
+                        student.points += val.currentValue;
                     }
+
+                    if (!Array.isArray(appData.logs)) appData.logs = [];
+                    appData.logs.unshift({
+                        id: Date.now() + Math.floor(Math.random() * 1000),
+                        date: new Date().toLocaleString('ja-JP'),
+                        type: 'invest_return',
+                        studentName: inv.studentName,
+                        amount: val.currentValue,
+                        reason: `株式売却：${stock.icon}${stock.name}（元本${val.principal}pt → ${val.currentValue}pt）`
+                    });
+
+                    if (profit > 0) {
+                        playSuccessSound();
+                        if (typeof confetti === 'function') {
+                            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                        }
+                        showToast(`💰 売却完了！${val.currentValue}pt を獲得（+${profit}pt の利益確定！）`);
+                    } else {
+                        showToast(`売却完了！${val.currentValue}pt がポイントに戻りました`);
+                    }
+                    saveData();
                 }
-                if (pendingCount === 0) {
-                    listElement.innerHTML = '<p class="text-slate-400 text-xs">現在、新しい申請はありません。</p>';
+            );
+        }
+
+        // プレビュー用：1日進めてリアルな株価変動と配当を確認する
+        function advanceInvestmentOneDay(invId) {
+            if (!Array.isArray(appData.investments)) return;
+            const inv = appData.investments.find(i => Number(i.id) === Number(invId) && i.status === 'active');
+            if (!inv) return;
+
+            inv.simulatedDays = (Number(inv.simulatedDays) || 0) + 1;
+            const { maturityTs } = getInvestmentTimestamps(inv);
+            const simulatedNow = Date.now() + inv.simulatedDays * 24 * 60 * 60 * 1000;
+
+            const val = getInvestmentValuation(inv);
+            const gotDividend = processStockDividends(inv, val.currentDay, true);
+
+            if (simulatedNow >= maturityTs) {
+                inv.maturityTimestamp = Date.now() - 1000;
+                checkAndProcessMaturedInvestments(true);
+            } else {
+                const stock = getStockInfo(inv.stockId);
+                const diffSign = val.diffFromPrev >= 0 ? '+' : '';
+                if (!gotDividend) {
+                    showToast(`${stock.icon} ${val.currentDay}日目：現在評価額 ${val.currentValue}pt（前日比 ${diffSign}${val.diffFromPrev}pt）`);
                 }
-            });
-        } else {
-            const stored = localStorage.getItem('class_points_pro_data');
-            appData = stored ? normalizeAppData(JSON.parse(stored)) : getInitialDefaultData();
-            checkAndProcessMaturedInvestments(true);
+                persistOnly();
+            }
+            router();
         }
 
         // 定期的な満期チェック（15秒ごと）
@@ -1057,8 +1479,42 @@
         }
 
         // ==========================================
-        // ポイント投資モーダル＆投資実行ロジック
+        // 株式投資モーダル（銘柄選択＆数量入力）ロジック
         // ==========================================
+        function renderInvestStockOptions() {
+            const container = document.getElementById('invest-stock-options');
+            const detailBox = document.getElementById('invest-selected-stock-detail');
+            if (!container) return;
+
+            container.innerHTML = Object.values(STOCK_CATALOG).map(stock => {
+                const isSelected = stock.id === selectedStockId;
+                return `
+                    <button type="button" onclick="selectStockOption('${stock.id}')" class="text-left p-2.5 rounded-2xl border-2 transition flex flex-col justify-between space-y-1 ${isSelected ? 'border-emerald-500 bg-emerald-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-emerald-300'}">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-black text-xs text-slate-800">${stock.icon} ${stock.name}</span>
+                            ${isSelected ? '<i class="fa-solid fa-circle-check text-emerald-600 text-xs"></i>' : ''}
+                        </div>
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stock.badgeClass}">${stock.tag}</span>
+                            <span class="text-[10px] text-slate-400 font-bold">${stock.riskLabel}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeStock = getStockInfo(selectedStockId);
+            if (detailBox) {
+                detailBox.innerHTML = `<strong class="text-slate-800">${activeStock.icon} ${activeStock.name}の特徴：</strong>${activeStock.desc}`;
+            }
+        }
+
+        function selectStockOption(stockId) {
+            if (!STOCK_CATALOG[stockId]) return;
+            selectedStockId = stockId;
+            renderInvestStockOptions();
+            updateInvestPreview();
+        }
+
         function openInvestModal(studentId) {
             const student = (appData.students || []).find(s => s.id === studentId);
             if (!student) return;
@@ -1077,6 +1533,7 @@
             input.value = defaultAmount;
 
             document.getElementById('invest-error-msg').classList.add('hidden');
+            renderInvestStockOptions();
             updateInvestPreview();
             document.getElementById('invest-modal').classList.remove('hidden');
             input.focus();
@@ -1126,10 +1583,18 @@
             const confirmBtn = document.getElementById('btn-confirm-invest');
             const amount = parseInt(input.value, 10);
             const maxPts = student ? student.points : 0;
+            const stock = getStockInfo(selectedStockId);
 
             const validAmount = !isNaN(amount) && amount > 0 ? amount : 0;
+            const floorVal = validAmount > 0 ? getPrincipalFloor(validAmount) : 0;
+            const estMin = validAmount > 0 ? Math.max(floorVal, Math.round(validAmount * stock.minMultEstimate * 1.15)) : 0;
+            const estMax = validAmount > 0 ? Math.round(validAmount * stock.maxMultEstimate * 1.15) : 0;
+
             document.getElementById('invest-preview-principal').innerText = validAmount;
-            document.getElementById('invest-preview-return').innerText = validAmount * 2;
+            if (document.getElementById('invest-preview-floor')) {
+                document.getElementById('invest-preview-floor').innerText = floorVal;
+            }
+            document.getElementById('invest-preview-return').innerText = validAmount > 0 ? `${estMin} 〜 ${estMax} pt` : '0 pt';
             document.getElementById('invest-preview-maturity-date').innerText = formatDateTimeJP(getOneMonthLaterDate());
 
             if (isNaN(amount) || amount < 1) {
@@ -1163,7 +1628,7 @@
 
             const now = new Date();
             const maturityDateObj = getOneMonthLaterDate(now);
-            const returnAmount = amount * 2;
+            const stock = getStockInfo(selectedStockId);
 
             student.points -= amount;
 
@@ -1172,11 +1637,17 @@
                 id: Date.now() + Math.floor(Math.random() * 1000),
                 studentId: student.id,
                 studentName: student.name,
+                stockId: stock.id,
+                stockName: stock.name,
+                stockIcon: stock.icon,
                 amount: amount,
-                expectedReturn: returnAmount,
                 createdAt: formatDateTimeJP(now),
+                createdTimestamp: now.getTime(),
                 maturityDate: formatDateTimeJP(maturityDateObj),
                 maturityTimestamp: maturityDateObj.getTime(),
+                simulatedDays: 0,
+                paidDividendsCount: 0,
+                totalDividendsPaid: 0,
                 status: 'active'
             });
 
@@ -1187,11 +1658,11 @@
                 type: 'invest',
                 studentName: student.name,
                 amount: -amount,
-                reason: `ポイント投資（1ヶ月後に ${returnAmount}pt 予定）`
+                reason: `株式購入：${stock.icon}${stock.name}（${amount}pt）`
             });
 
             closeInvestModal();
-            showToast(`${amount}pt を投資しました！1ヶ月後に ${returnAmount}pt になります`);
+            showToast(`${stock.icon}「${stock.name}」を ${amount}pt 分購入しました！売り時はいつでも自分で選べます`);
             saveData();
         }
 
@@ -1199,15 +1670,37 @@
             if (!Array.isArray(appData.investments)) return false;
 
             const now = Date.now();
+            let anyChanged = false;
+
+            // まず保有中の配当株の週次配当チェック
+            appData.investments.forEach(inv => {
+                if (inv && inv.status === 'active') {
+                    const val = getInvestmentValuation(inv);
+                    if (processStockDividends(inv, val.currentDay, notify)) {
+                        anyChanged = true;
+                    }
+                }
+            });
+
+            // 30日満期を迎えた保有株式の長期保有ボーナス(+15%)付き自動決済
             const maturedList = appData.investments.filter(
                 inv => inv && inv.status === 'active' && Number(inv.maturityTimestamp) <= now
             );
 
-            if (maturedList.length === 0) return false;
+            if (maturedList.length === 0) {
+                if (anyChanged) persistOnly();
+                return anyChanged;
+            }
 
+            let totalPayoutAll = 0;
             maturedList.forEach(inv => {
                 inv.status = 'completed';
-                const payout = Number(inv.expectedReturn || inv.amount * 2);
+                const stock = getStockInfo(inv.stockId);
+                const val = getInvestmentValuation(inv);
+                const payout = val.valueWithLongTermBonus; // 最終時価 + 長期保有ボーナス(+15%)
+                inv.finalPayout = payout;
+                totalPayoutAll += payout;
+
                 const student = (appData.students || []).find(s => Number(s.id) === Number(inv.studentId));
                 if (student) {
                     student.points += payout;
@@ -1219,7 +1712,7 @@
                     type: 'invest_return',
                     studentName: inv.studentName,
                     amount: payout,
-                    reason: `投資満期リターン（${inv.amount}ptが2倍に成長！）`
+                    reason: `30日満期売却：${stock.icon}${stock.name}（時価${val.currentValue}pt＋長期ボーナス${val.bonusAmount}pt）`
                 });
             });
 
@@ -1232,10 +1725,10 @@
                 }
                 if (maturedList.length === 1) {
                     const m = maturedList[0];
-                    const payout = Number(m.expectedReturn || m.amount * 2);
-                    showToast(`🎉 ${m.studentName} さんの投資が満期になり ${payout}pt（2倍）を受け取りました！`);
+                    const stock = getStockInfo(m.stockId);
+                    showToast(`🎉 ${m.studentName} さんの「${stock.name}」が30日達成！長期ボーナス+15%込みで ${m.finalPayout}pt を獲得！`);
                 } else {
-                    showToast(`🎉 ${maturedList.length}件の投資が満期になり2倍のポイントが返還されました！`);
+                    showToast(`🎉 ${maturedList.length}件の株式が30日満期になり長期ボーナス込み合計 ${totalPayoutAll}pt が返還されました！`);
                 }
             }
 
@@ -1474,6 +1967,22 @@
             document.getElementById('student-display-name').innerText = student.name;
             document.getElementById('student-my-points').innerText = student.points;
 
+            // リアル世界データティッカーの更新
+            const marketSourceEl = document.getElementById('market-source-label');
+            const marketDetailEl = document.getElementById('market-detail-text');
+            const marketImpactEl = document.getElementById('market-daily-impact');
+            const marketIconEl = document.getElementById('market-weather-icon');
+            if (marketSourceEl && marketImpactEl) {
+                marketSourceEl.innerText = realMarketState.summaryLabel;
+                marketDetailEl.innerText = realMarketState.detailText;
+                const imp = Number(realMarketState.dailyImpactPercent || 0);
+                marketImpactEl.innerText = `${imp >= 0 ? '+' : ''}${imp.toFixed(1)}%`;
+                marketImpactEl.className = `text-sm font-black ${imp >= 0 ? 'text-emerald-600' : 'text-rose-500'}`;
+                if (marketIconEl && realMarketState.weatherIcon) {
+                    marketIconEl.className = `fa-solid ${realMarketState.weatherIcon}`;
+                }
+            }
+
             // 運用中の投資情報
             const myActiveInvestments = (appData.investments || []).filter(
                 inv => inv.studentId === student.id && inv.status === 'active'
@@ -1485,38 +1994,83 @@
 
             if (myActiveInvestments.length > 0) {
                 const totalPrincipal = myActiveInvestments.reduce((sum, i) => sum + i.amount, 0);
-                const totalReturn = myActiveInvestments.reduce((sum, i) => sum + (i.expectedReturn || i.amount * 2), 0);
+                const totalCurrentVal = myActiveInvestments.reduce((sum, i) => sum + getInvestmentValuation(i).currentValue, 0);
 
                 document.getElementById('student-investing-amount').innerText = totalPrincipal;
-                document.getElementById('student-investing-return').innerText = totalReturn;
+                document.getElementById('student-investing-return').innerText = totalCurrentVal;
                 investingBadge.classList.remove('hidden');
                 activeInvSection.classList.remove('hidden');
 
                 activeInvList.innerHTML = myActiveInvestments.map(inv => {
-                    const payout = inv.expectedReturn || inv.amount * 2;
+                    const stock = getStockInfo(inv.stockId);
+                    const val = getInvestmentValuation(inv);
+                    const totalGain = val.currentValue - val.principal;
+                    const totalGainPct = val.principal > 0 ? ((totalGain / val.principal) * 100).toFixed(1) : '0.0';
+                    const prevSign = val.diffFromPrev >= 0 ? '+' : '';
+                    const chartSvg = buildInvestmentSparklineSvg(inv, val);
+
                     return `
-                        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm flex flex-col justify-between space-y-2.5">
-                            <div class="flex justify-between items-center">
-                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-0.5 rounded-full">
-                                    ${formatRemainingDays(inv.maturityTimestamp)}
-                                </span>
-                                <span class="text-[10px] text-slate-400 font-mono">満期: ${inv.maturityDate}</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm flex flex-col justify-between space-y-3">
+                            <div class="flex justify-between items-start gap-2">
                                 <div>
-                                    <span class="text-[10px] text-slate-400 font-bold block">預け入れ</span>
-                                    <span class="text-sm font-black text-slate-700">${inv.amount} pt</span>
+                                    <div class="flex items-center space-x-1.5">
+                                        <span class="font-black text-sm text-slate-800">${stock.icon} ${stock.name}</span>
+                                    </div>
+                                    <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${stock.badgeClass}">
+                                        ${stock.tag}
+                                    </span>
                                 </div>
-                                <i class="fa-solid fa-arrow-right text-emerald-500"></i>
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full whitespace-nowrap">
+                                    あと ${val.remainingDays} 日（${val.currentDay}日目）
+                                </span>
+                            </div>
+
+                            <!-- 現在の時価評価額と前日比 -->
+                            <div class="bg-gradient-to-r from-slate-50 to-emerald-50/60 px-3.5 py-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 font-bold block">現在の株価評価額（元本 ${val.principal}pt）</span>
+                                    <div class="flex items-baseline space-x-1.5">
+                                        <span class="text-xl font-black text-slate-800">${val.currentValue} <span class="text-xs font-bold">pt</span></span>
+                                        <span class="text-[11px] font-black ${totalGain >= 0 ? 'text-emerald-600' : 'text-rose-500'}">
+                                            (${totalGain >= 0 ? '+' : ''}${totalGain}pt / ${totalGain >= 0 ? '+' : ''}${totalGainPct}%)
+                                        </span>
+                                    </div>
+                                </div>
                                 <div class="text-right">
-                                    <span class="text-[10px] text-emerald-600 font-bold block">満期リターン(2倍)</span>
-                                    <span class="text-base font-black text-emerald-600">+${payout} pt</span>
+                                    <span class="text-[10px] text-slate-400 font-bold block">前日比</span>
+                                    <span class="inline-block px-2 py-0.5 rounded-lg text-xs font-black ${val.diffFromPrev >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600'}">
+                                        ${prevSign}${val.diffFromPrev}pt (${prevSign}${val.diffPercentFromPrev.toFixed(1)}%)
+                                    </span>
                                 </div>
                             </div>
-                            <button onclick="simulateSingleMaturity(${inv.id})" class="w-full py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1">
-                                <i class="fa-solid fa-forward-fast"></i>
-                                <span>1ヶ月経過テスト（今すぐ2倍受取）</span>
+
+                            ${stock.dividendRate > 0 ? `
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-[11px] text-amber-900 flex justify-between items-center">
+                                    <span class="font-bold">🌾 週次配当（7日ごとに+${Math.max(1, Math.round(val.principal * stock.dividendRate))}pt）</span>
+                                    <span class="font-black">累計受取: ${Number(inv.totalDividendsPaid) || 0}pt</span>
+                                </div>
+                            ` : ''}
+
+                            <!-- 日次推移チャート -->
+                            ${chartSvg}
+
+                            <!-- いつでも売却ボタン（メインアクション） -->
+                            <button onclick="sellStockInvestment(${inv.id})" class="w-full py-2.5 rounded-xl font-black text-xs shadow transition flex items-center justify-center space-x-1.5 ${totalGain >= 0 ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20'}">
+                                <i class="fa-solid fa-coins"></i>
+                                <span>いま売却する（${val.currentValue}pt で確定）</span>
                             </button>
+
+                            <!-- 動作確認・シミュレーション用ボタン -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="advanceInvestmentOneDay(${inv.id})" class="py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1">
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                    <span>+1日進める</span>
+                                </button>
+                                <button onclick="simulateSingleMaturity(${inv.id})" class="py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1">
+                                    <i class="fa-solid fa-forward-fast"></i>
+                                    <span>30日満期(+15%)</span>
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -1526,7 +2080,7 @@
                 activeInvList.innerHTML = '';
             }
 
-            // ポイント交換ストア（特別カード「ポイント投資」＋通常の特典カード）
+            // ポイント交換ストア（特別カード「株式投資」＋通常の特典カード）
             const storeList = document.getElementById('student-store-list');
             const canInvest = student.points >= 1;
 
@@ -1535,17 +2089,17 @@
                     <div>
                         <div class="flex justify-between items-start gap-2">
                             <h4 class="font-black text-emerald-950 text-sm flex items-center space-x-1.5">
-                                <span>📈 ポイント投資（1ヶ月後に2倍！）</span>
+                                <span>📈 株式投資（4銘柄・随時売却OK）</span>
                             </h4>
-                            <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg whitespace-nowrap shadow-sm">1pt〜自由入力</span>
+                            <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg whitespace-nowrap shadow-sm">最大0.5倍保証</span>
                         </div>
                         <p class="text-xs text-emerald-800/80 mt-2 leading-relaxed">
-                            好きなポイント数を預けると、<strong>1ヶ月後に2倍</strong>になって自動的に戻ってきます！
+                            特徴が違う<strong>4つの会社</strong>を選んで投資！毎日動く株価を見て<strong>いつでも売却</strong>でき、30日持ち続けると<strong>+15%ボーナス</strong>！
                         </p>
                     </div>
                     <button onclick="openInvestModal(${student.id})" ${!canInvest ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-xs transition flex items-center justify-center space-x-1.5 ${canInvest ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
                         <i class="fa-solid fa-seedling"></i>
-                        <span>${canInvest ? '金額を入力して投資する' : 'ポイント不足（1pt〜）'}</span>
+                        <span>${canInvest ? '銘柄を選んで投資する' : 'ポイント不足（1pt〜）'}</span>
                     </button>
                 </div>
             `;
@@ -1613,10 +2167,14 @@
             }
 
             const totalPrincipal = activeInvestments.reduce((sum, i) => sum + i.amount, 0);
-            const totalPayout = activeInvestments.reduce((sum, i) => sum + (i.expectedReturn || i.amount * 2), 0);
+            const totalCurrentVal = activeInvestments.reduce((sum, i) => sum + getInvestmentValuation(i).currentValue, 0);
+            const totalPayout = activeInvestments.reduce((sum, i) => sum + getInvestmentValuation(i).valueWithLongTermBonus, 0);
 
             document.getElementById('admin-inv-stat-count').innerText = activeInvestments.length;
             document.getElementById('admin-inv-stat-principal').innerText = totalPrincipal;
+            if (document.getElementById('admin-inv-stat-current-val')) {
+                document.getElementById('admin-inv-stat-current-val').innerText = totalCurrentVal;
+            }
             document.getElementById('admin-inv-stat-payout').innerText = totalPayout;
 
             const adminInvList = document.getElementById('admin-investments-list');
@@ -1625,31 +2183,45 @@
             } else {
                 adminInvList.innerHTML = allInvestments.map(inv => {
                     const isActive = inv.status === 'active';
-                    const payout = inv.expectedReturn || inv.amount * 2;
+                    const stock = getStockInfo(inv.stockId);
+                    const val = getInvestmentValuation(inv);
+                    const statusBadge = isActive
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">保有中（${val.currentDay}日目 / 残り${val.remainingDays}日）</span>`
+                        : inv.status === 'sold'
+                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-700">途中売却済</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-600">30日満期ボーナス済</span>`;
+
                     return `
                         <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
                             <div class="space-y-1">
-                                <div class="flex items-center space-x-2">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
-                                        ${isActive ? '運用中（' + formatRemainingDays(inv.maturityTimestamp) + '）' : '満期返還済'}
-                                    </span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${statusBadge}
                                     <span class="font-bold text-slate-800 text-sm">${inv.studentName}</span>
+                                    <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">${stock.icon} ${stock.name}</span>
                                 </div>
                                 <div class="text-xs text-slate-500">
-                                    投資額: <strong class="text-slate-700">${inv.amount}pt</strong> → 2倍返還: <strong class="text-emerald-600">+${payout}pt</strong>
+                                    元本: <strong class="text-slate-700">${inv.amount}pt</strong>
+                                    ${isActive
+                                        ? ` / 現在時価: <strong class="text-teal-600">${val.currentValue}pt</strong>（30日ボーナス込: <strong class="text-amber-600">${val.valueWithLongTermBonus}pt</strong>）`
+                                        : ` → 確定受取額: <strong class="text-emerald-600">${inv.finalPayout || val.currentValue}pt</strong>`
+                                    }
                                 </div>
                                 <div class="text-[10px] text-slate-400 font-mono">
-                                    投資日: ${inv.createdAt} / 満期予定: ${inv.maturityDate}
+                                    購入日: ${inv.createdAt} / 満期予定: ${inv.maturityDate}
                                 </div>
                             </div>
-                            <div>
+                            <div class="flex items-center space-x-2">
                                 ${isActive ? `
+                                    <button onclick="advanceInvestmentOneDay(${inv.id})" class="px-3 py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold rounded-xl text-xs transition flex items-center space-x-1">
+                                        <i class="fa-solid fa-calendar-day"></i>
+                                        <span>+1日進める</span>
+                                    </button>
                                     <button onclick="simulateSingleMaturity(${inv.id})" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl text-xs transition flex items-center space-x-1">
                                         <i class="fa-solid fa-forward-fast"></i>
-                                        <span>1ヶ月経過テスト</span>
+                                        <span>満期テスト</span>
                                     </button>
                                 ` : `
-                                    <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>2倍付与完了</span>
+                                    <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>決済完了</span>
                                 `}
                             </div>
                         </div>
