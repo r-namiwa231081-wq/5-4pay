@@ -125,10 +125,10 @@
                         <span class="bg-emerald-600 text-white w-7 h-7 rounded-xl flex items-center justify-center text-xs shadow-sm">
                             <i class="fa-solid fa-chart-line"></i>
                         </span>
-                        <span>保有中の株式ポートフォリオ（リアルタイム株価・いつでも売却OK）</span>
+                        <span>保有中の株式ポートフォリオ（1ヶ月後にリアルタイム株価で自動売却）</span>
                     </h3>
                     <span class="text-xs font-bold text-emerald-700 bg-white/80 px-3 py-1 rounded-full border border-emerald-200">
-                        元本割れ下限 0.5倍保証 ／ 売り時は自分で決定！
+                        元本割れ下限 0.5倍保証 ／ 満期日に自動決済！
                     </span>
                 </div>
 
@@ -281,9 +281,9 @@
                     <div class="space-y-1">
                         <h3 class="font-black text-lg flex items-center space-x-2">
                             <i class="fa-solid fa-chart-line text-amber-300"></i>
-                            <span>クラス全体の株式投資状況（4銘柄・リアルタイム株価＆随時売却）</span>
+                            <span>クラス全体の株式投資状況（4銘柄・リアルタイム株価＆1ヶ月後自動売却）</span>
                         </h3>
-                        <p class="text-xs text-emerald-100">生徒は4つの銘柄から選んで投資し、リアルタイムで変動する株価を見ながら好きなタイミングで売却できます（元本割れ最大0.5倍まで保証）。</p>
+                        <p class="text-xs text-emerald-100">生徒は4つの銘柄から選んで投資し、リアルタイムで変動する株価で1ヶ月間運用後、満期日にその時点の時価で自動売却されます（元本割れ最大0.5倍まで保証）。</p>
                     </div>
                     <button onclick="refreshRealWorldMarketData(true)" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white border border-white/30 font-black px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-1.5">
                         <i class="fa-solid fa-rotate"></i>
@@ -314,8 +314,8 @@
                 <!-- 投資一覧 -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-4 border-b border-slate-200 font-bold text-slate-700 text-sm flex justify-between items-center">
-                        <span>全生徒の株式売買・保有ステータス</span>
-                        <span class="text-xs text-slate-400 font-normal">リアルタイムの市場データと経過時間に応じて自動更新されます</span>
+                        <span>全生徒の株式運用・自動売却ステータス</span>
+                        <span class="text-xs text-slate-400 font-normal">購入から1ヶ月後にリアルタイム株価で自動売却されます</span>
                     </div>
                     <div id="admin-investments-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
                 </div>
@@ -443,7 +443,7 @@
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                     <div>
-                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">期限なし・リアルタイム株価 ／ いつでも売却OK</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">1ヶ月運用・リアルタイム株価 ／ 満期日に自動売却</span>
                         <h3 class="text-lg font-black text-slate-800 mt-0.5">株式投資（銘柄をえらぶ）</h3>
                     </div>
                 </div>
@@ -491,11 +491,15 @@
                     <span class="font-black text-slate-800"><span id="invest-preview-principal">0</span> pt</span>
                 </div>
                 <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-slate-600">自動売却予定日（1ヶ月後）</span>
+                    <span id="invest-preview-maturity-date" class="font-black text-indigo-700 font-mono">---</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
                     <span class="font-bold text-slate-600">元本割れ保証ライン（最大0.5倍まで）</span>
                     <span class="font-black text-rose-600">最低 <span id="invest-preview-floor">0</span> pt は保証</span>
                 </div>
                 <div class="pt-2 border-t border-emerald-200/80 flex justify-between items-center">
-                    <span class="text-xs font-black text-emerald-900">値動き・リターン目安（いつでも売却OK）</span>
+                    <span class="text-xs font-black text-emerald-900">1ヶ月後のリターン目安（自動売却）</span>
                     <div class="text-base font-black text-emerald-600">
                         <span id="invest-preview-return">0 〜 0 pt</span>
                     </div>
@@ -703,7 +707,7 @@
                 : "fa-solid fa-triangle-exclamation text-rose-400 text-lg";
             toast.classList.remove('hidden');
             clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
         }
 
         function openConfirmModal({ title, msg, icon = 'fa-circle-question', iconWrapClass = 'bg-indigo-100 text-indigo-600', okBtnClass = 'bg-indigo-600 hover:bg-indigo-700', okText = 'OK', onConfirm }) {
@@ -919,30 +923,47 @@
         }
 
         // ==========================================
-        // 銘柄別のリアルタイム株価評価＆随時売却ロジック
+        // 銘柄別のリアルタイム株価評価＆1ヶ月後自動売却ロジック
         // ==========================================
+        function calcOneMonthLater(baseTs) {
+            const d = new Date(Number(baseTs) || Date.now());
+            d.setMonth(d.getMonth() + 1);
+            return d.getTime();
+        }
+
         function getInvestmentCreatedTimestamp(inv) {
             if (inv.createdTimestamp) return Number(inv.createdTimestamp);
-            if (inv.maturityTimestamp) return Number(inv.maturityTimestamp) - (30 * 24 * 60 * 60 * 1000);
+            if (inv.maturityTimestamp) {
+                const d = new Date(Number(inv.maturityTimestamp));
+                d.setMonth(d.getMonth() - 1);
+                return d.getTime();
+            }
             return Date.now();
         }
 
-        function formatElapsedDurationJP(elapsedMs) {
-            const totalMinutes = Math.floor(elapsedMs / 60000);
-            if (totalMinutes < 1) return 'たった今';
-            if (totalMinutes < 60) return `${totalMinutes}分`;
+        function getInvestmentMaturityTimestamp(inv) {
+            if (inv.maturityTimestamp) return Number(inv.maturityTimestamp);
+            return calcOneMonthLater(getInvestmentCreatedTimestamp(inv));
+        }
+
+        function formatRemainingTimeJP(remainingMs) {
+            if (remainingMs <= 0) return 'まもなく自動売却';
+            const totalMinutes = Math.floor(remainingMs / 60000);
+            if (totalMinutes < 60) return `あと${Math.max(1, totalMinutes)}分`;
             const totalHours = Math.floor(totalMinutes / 60);
-            if (totalHours < 24) return `${totalHours}時間${totalMinutes % 60}分`;
+            if (totalHours < 24) return `あと${totalHours}時間${totalMinutes % 60}分`;
             const days = Math.floor(totalHours / 24);
             const remHours = totalHours % 24;
-            return remHours > 0 ? `${days}日${remHours}時間` : `${days}日`;
+            return remHours > 0 ? `あと${days}日${remHours}時間` : `あと${days}日`;
         }
 
         function evaluateAtTimestamp(inv, targetTs) {
             const principal = Math.max(1, Number(inv.amount) || 1);
             const floorVal = getPrincipalFloor(principal);
             const createdTs = getInvestmentCreatedTimestamp(inv);
-            const elapsedMs = Math.max(0, targetTs - createdTs);
+            const maturityTs = getInvestmentMaturityTimestamp(inv);
+            const clampedTs = Math.min(targetTs, maturityTs);
+            const elapsedMs = Math.max(0, clampedTs - createdTs);
 
             if (elapsedMs <= 0) return principal;
 
@@ -950,12 +971,11 @@
             const seed = (Number(inv.id) % 131) * 0.17;
             const marketBias = (realMarketState.dailyImpactPercent || 0) / 100;
 
-            // 実経過時間（日・時間・分）とリアルタイム市場ティックを融合
             const elapsedDays = elapsedMs / (24 * 60 * 60 * 1000);
             const elapsedHours = elapsedMs / (60 * 60 * 1000);
-            const liveTickWave = targetTs / (1000 * 90); // 90秒周期のリアルタイム揺らぎ
-            const ramp = Math.min(1, elapsedMs / 20000); // 購入直後20秒で滑らかに変動開始
-            const growthHorizon = Math.min(2.0, elapsedDays / 30);
+            const liveTickWave = clampedTs / (1000 * 90);
+            const ramp = Math.min(1, elapsedMs / 20000);
+            const growthHorizon = Math.min(1.5, elapsedDays / 30);
 
             let rawMultiplier = 1.0;
 
@@ -987,22 +1007,25 @@
 
         function getInvestmentValuation(inv) {
             const createdTs = getInvestmentCreatedTimestamp(inv);
+            const maturityTs = getInvestmentMaturityTimestamp(inv);
             const now = Date.now();
-            const elapsedMs = Math.max(0, now - createdTs);
+            const elapsedMs = Math.max(0, Math.min(now, maturityTs) - createdTs);
+            const totalDurationMs = Math.max(1, maturityTs - createdTs);
             const elapsedDays = Math.floor(elapsedMs / (24 * 60 * 60 * 1000));
-            const elapsedLabel = formatElapsedDurationJP(elapsedMs);
+            const remainingMs = Math.max(0, maturityTs - now);
+            const remainingLabel = formatRemainingTimeJP(remainingMs);
+            const progressPercent = Math.min(100, Math.max(0, (elapsedMs / totalDurationMs) * 100));
+            const maturityDateStr = inv.maturityAt || new Date(maturityTs).toLocaleString('ja-JP');
 
             const principal = Number(inv.amount) || 1;
             const floorVal = getPrincipalFloor(principal);
             const currentValue = evaluateAtTimestamp(inv, now);
 
-            // 直近比較（1時間前または購入時との比較）
             const compareStepMs = Math.min(elapsedMs, 60 * 60 * 1000);
             const prevValue = compareStepMs > 0 ? evaluateAtTimestamp(inv, now - compareStepMs) : principal;
             const diffFromPrev = currentValue - prevValue;
             const diffPercentFromPrev = prevValue > 0 ? ((diffFromPrev / prevValue) * 100) : 0;
 
-            // 購入時から現在までの推移シリーズ（最大20点）
             const steps = Math.max(1, Math.min(20, Math.max(2, Math.floor(elapsedMs / 15000))));
             const series = [];
             for (let i = 0; i <= steps; i++) {
@@ -1017,7 +1040,9 @@
                 diffFromPrev,
                 diffPercentFromPrev,
                 elapsedDays,
-                elapsedLabel,
+                remainingLabel,
+                progressPercent,
+                maturityDateStr,
                 series
             };
         }
@@ -1026,7 +1051,7 @@
             const stock = getStockInfo(inv.stockId);
             if (!stock.dividendRate || stock.dividendRate <= 0) return false;
 
-            const eligibleWeeks = Math.floor(elapsedDays / 7);
+            const eligibleWeeks = Math.min(4, Math.floor(elapsedDays / 7));
             const alreadyPaidWeeks = Number(inv.paidDividendsCount) || 0;
 
             if (eligibleWeeks > alreadyPaidWeeks) {
@@ -1108,7 +1133,7 @@
         }
 
         // ==========================================
-        // 株式購入モーダル・リアルタイム売却関数
+        // 株式購入モーダル・1ヶ月後自動売却（満期決済）関数
         // ==========================================
         function openInvestModal(studentId) {
             const sId = Number(studentId);
@@ -1193,8 +1218,10 @@
             const floorVal = amount > 0 ? getPrincipalFloor(amount) : 0;
             const minEst = amount > 0 ? Math.max(floorVal, Math.round(amount * stock.minMultEstimate)) : 0;
             const maxEst = amount > 0 ? Math.round(amount * stock.maxMultEstimate) : 0;
+            const maturityTs = calcOneMonthLater(Date.now());
 
             document.getElementById('invest-preview-principal').innerText = Math.max(0, amount);
+            document.getElementById('invest-preview-maturity-date').innerText = new Date(maturityTs).toLocaleString('ja-JP');
             document.getElementById('invest-preview-floor').innerText = floorVal;
             document.getElementById('invest-preview-return').innerText = `${minEst} 〜 ${maxEst} pt`;
 
@@ -1227,6 +1254,8 @@
 
             const stock = getStockInfo(selectedStockId);
             const now = Date.now();
+            const maturityTs = calcOneMonthLater(now);
+            const maturityAtStr = new Date(maturityTs).toLocaleString('ja-JP');
 
             student.points -= amount;
             if (!Array.isArray(appData.investments)) appData.investments = [];
@@ -1239,6 +1268,8 @@
                 amount: amount,
                 createdAt: new Date(now).toLocaleString('ja-JP'),
                 createdTimestamp: now,
+                maturityAt: maturityAtStr,
+                maturityTimestamp: maturityTs,
                 paidDividendsCount: 0,
                 totalDividendsPaid: 0,
                 status: 'active'
@@ -1251,78 +1282,71 @@
                 type: 'invest',
                 studentName: student.name,
                 amount: -amount,
-                reason: `📈 株式購入「${stock.name}」（元本割れ下限 ${getPrincipalFloor(amount)}pt保証）`
+                reason: `📈 株式購入「${stock.name}」（1ヶ月後 ${maturityAtStr} に自動売却）`
             });
 
             closeInvestModal();
-            showToast(`${stock.icon} 「${stock.name}」を ${amount}pt 分購入しました！`);
+            showToast(`${stock.icon} 「${stock.name}」を ${amount}pt 分購入しました！（1ヶ月後に自動売却されます）`);
             saveData();
         }
 
-        function sellStockInvestment(invId) {
-            const inv = (appData.investments || []).find(i => Number(i.id) === Number(invId));
-            if (!inv || inv.status !== 'active') return;
-
-            const stock = getStockInfo(inv.stockId);
-            const val = getInvestmentValuation(inv);
-            const diff = val.currentValue - val.principal;
-            const diffLabel = diff >= 0 ? `+${diff}pt の利益` : `${diff}pt（下限0.5倍保証適用）`;
-
-            openConfirmModal({
-                title: `${stock.icon} ${stock.name} を売却しますか？`,
-                msg: `現在のリアルタイム評価額「${val.currentValue}pt」（元本 ${val.principal}pt / ${diffLabel}）で確定してポイントに戻します。`,
-                icon: 'fa-coins',
-                iconWrapClass: 'bg-emerald-100 text-emerald-600',
-                okBtnClass: 'bg-emerald-600 hover:bg-emerald-700',
-                okText: `${val.currentValue}pt で売却する`,
-                onConfirm: () => {
-                    const targetInv = (appData.investments || []).find(i => Number(i.id) === Number(invId));
-                    if (!targetInv || targetInv.status !== 'active') return;
-
-                    const latestVal = getInvestmentValuation(targetInv);
-                    const student = (appData.students || []).find(s => Number(s.id) === Number(targetInv.studentId));
-                    if (student) {
-                        student.points += latestVal.currentValue;
-                    }
-
-                    targetInv.status = 'sold';
-                    targetInv.finalPayout = latestVal.currentValue;
-                    targetInv.settledAt = new Date().toLocaleString('ja-JP');
-
-                    if (!Array.isArray(appData.logs)) appData.logs = [];
-                    appData.logs.unshift({
-                        id: Date.now(),
-                        date: new Date().toLocaleString('ja-JP'),
-                        type: 'invest_return',
-                        studentName: targetInv.studentName,
-                        amount: latestVal.currentValue,
-                        reason: `💰 株式売却「${stock.name}」（元本 ${latestVal.principal}pt → ${latestVal.currentValue}pt）`
-                    });
-
-                    if (latestVal.currentValue > latestVal.principal) {
-                        playSuccessSound();
-                        if (typeof confetti === 'function') {
-                            confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-                        }
-                    }
-                    showToast(`「${stock.name}」を売却し、${latestVal.currentValue}pt を受け取りました！`);
-                    saveData();
-                }
-            });
-        }
-
-        function checkAndProcessDividends(notify = false) {
+        // 1ヶ月満期を迎えた投資を自動売却し、週次配当も処理する
+        function checkAndProcessMaturedInvestments(notify = false) {
             let changed = false;
+            let hasProfitPayout = false;
+            const now = Date.now();
             const activeList = (appData.investments || []).filter(i => i.status === 'active');
 
             activeList.forEach(inv => {
+                const maturityTs = getInvestmentMaturityTimestamp(inv);
                 const val = getInvestmentValuation(inv);
+
+                // 週次配当チェック
                 if (processStockDividends(inv, val.elapsedDays, notify)) {
                     changed = true;
+                }
+
+                // 1ヶ月満期到達で自動売却
+                if (now >= maturityTs) {
+                    const stock = getStockInfo(inv.stockId);
+                    const finalPayout = evaluateAtTimestamp(inv, maturityTs);
+                    const student = (appData.students || []).find(s => Number(s.id) === Number(inv.studentId));
+                    if (student) {
+                        student.points += finalPayout;
+                    }
+
+                    inv.status = 'completed';
+                    inv.finalPayout = finalPayout;
+                    inv.settledAt = new Date(now).toLocaleString('ja-JP');
+
+                    if (!Array.isArray(appData.logs)) appData.logs = [];
+                    appData.logs.unshift({
+                        id: now + Math.floor(Math.random() * 1000),
+                        date: new Date(now).toLocaleString('ja-JP'),
+                        type: 'invest_return',
+                        studentName: inv.studentName,
+                        amount: finalPayout,
+                        reason: `🎉 1ヶ月満期・自動売却「${stock.name}」（元本 ${inv.amount}pt → ${finalPayout}pt）`
+                    });
+
+                    changed = true;
+                    if (finalPayout > Number(inv.amount)) {
+                        hasProfitPayout = true;
+                    }
+
+                    if (notify) {
+                        showToast(`🎉 「${stock.name}」が1ヶ月満期を迎え、${finalPayout}pt で自動売却されました！`);
+                    }
                 }
             });
 
             if (changed) {
+                if (notify && hasProfitPayout) {
+                    playSuccessSound();
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                    }
+                }
                 saveData();
             }
         }
@@ -1750,7 +1774,7 @@
                                 </div>
                                 <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full whitespace-nowrap flex items-center space-x-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                                    <span>LIVE・保有 ${val.elapsedLabel}</span>
+                                    <span>LIVE・${val.remainingLabel}</span>
                                 </span>
                             </div>
 
@@ -1773,6 +1797,17 @@
                                 </div>
                             </div>
 
+                            <!-- 1ヶ月自動売却までの進捗バー -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                                    <span>自動売却予定: ${val.maturityDateStr}</span>
+                                    <span class="text-emerald-700">${Math.round(val.progressPercent)}%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-500" style="width: ${val.progressPercent}%"></div>
+                                </div>
+                            </div>
+
                             ${stock.dividendRate > 0 ? `
                                 <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-[11px] text-amber-900 flex justify-between items-center">
                                     <span class="font-bold">🌾 週次配当（7日ごとに+${Math.max(1, Math.round(val.principal * stock.dividendRate))}pt）</span>
@@ -1783,11 +1818,11 @@
                             <!-- リアルタイム推移チャート -->
                             ${chartSvg}
 
-                            <!-- いつでも売却ボタン -->
-                            <button onclick="sellStockInvestment(${inv.id})" class="w-full py-2.5 rounded-xl font-black text-xs shadow transition flex items-center justify-center space-x-1.5 ${totalGain >= 0 ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/20'}">
-                                <i class="fa-solid fa-coins"></i>
-                                <span>いま売却する（${val.currentValue}pt で確定）</span>
-                            </button>
+                            <!-- 自動売却案内バッジ -->
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-[11px] font-bold text-slate-600 flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-clock text-emerald-600"></i>
+                                <span>購入から1ヶ月後にその時点の株価で自動売却されます</span>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -1806,12 +1841,12 @@
                     <div>
                         <div class="flex justify-between items-start gap-2">
                             <h4 class="font-black text-emerald-950 text-sm flex items-center space-x-1.5">
-                                <span>📈 株式投資（4銘柄・随時売却OK）</span>
+                                <span>📈 株式投資（4銘柄・1ヶ月後自動売却）</span>
                             </h4>
                             <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg whitespace-nowrap shadow-sm">最大0.5倍保証</span>
                         </div>
                         <p class="text-xs text-emerald-800/80 mt-2 leading-relaxed">
-                            特徴が違う<strong>4つの会社</strong>を選んで投資！天気や為替と連動して<strong>リアルタイムで動く株価</strong>を見ながら<strong>いつでも売却</strong>できます！
+                            特徴が違う<strong>4つの会社</strong>を選んで投資！天気や為替と連動して<strong>リアルタイムで動く株価</strong>で運用され、<strong>1ヶ月後に自動で売却</strong>されて戻ってきます！
                         </p>
                     </div>
                     <button onclick="openInvestModal(${student.id})" ${!canInvest ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-xs transition flex items-center justify-center space-x-1.5 ${canInvest ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
@@ -1910,8 +1945,8 @@
                     const val = getInvestmentValuation(inv);
                     const diff = val.currentValue - val.principal;
                     const statusBadge = isActive
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">保有中（経過 ${val.elapsedLabel}）</span>`
-                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-700">売却確定済</span>`;
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">運用中（${val.remainingLabel}）</span>`
+                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-700">満期自動売却済</span>`;
 
                     return `
                         <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
@@ -1925,21 +1960,21 @@
                                     元本: <strong class="text-slate-700">${inv.amount}pt</strong>
                                     ${isActive
                                         ? ` / 現在リアルタイム時価: <strong class="text-teal-600">${val.currentValue}pt</strong>（評価損益: <strong class="${diff >= 0 ? 'text-emerald-600' : 'text-rose-500'}">${diff >= 0 ? '+' : ''}${diff}pt</strong>）`
-                                        : ` → 売却受取額: <strong class="text-emerald-600">${inv.finalPayout || val.currentValue}pt</strong>`
+                                        : ` → 自動売却受取額: <strong class="text-emerald-600">${inv.finalPayout || val.currentValue}pt</strong>`
                                     }
                                 </div>
                                 <div class="text-[10px] text-slate-400 font-mono">
-                                    購入日時: ${inv.createdAt}${inv.settledAt ? ` / 売却日時: ${inv.settledAt}` : ''}
+                                    購入日時: ${inv.createdAt} / 自動売却予定: ${val.maturityDateStr}
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
                                 ${isActive ? `
                                     <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 font-black rounded-xl text-xs flex items-center space-x-1.5">
                                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                        <span>リアルタイム運用中</span>
+                                        <span>1ヶ月運用中</span>
                                     </span>
                                 ` : `
-                                    <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>売却完了</span>
+                                    <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>自動売却完了</span>
                                 `}
                             </div>
                         </div>
@@ -2035,10 +2070,9 @@
                     if (data) {
                         appData = normalizeAppData(data);
                     }
-                    checkAndProcessDividends(false);
+                    checkAndProcessMaturedInvestments(false);
                     router();
                 }, () => {
-                    // 権限エラー時はローカルデータで継続
                     router();
                 });
 
@@ -2084,9 +2118,9 @@
             if (e.key === 'Enter') confirmInvestment();
         });
 
-        // 10秒ごとにリアルタイム株価表示と週次配当を自動更新
+        // 10秒ごとにリアルタイム株価表示と1ヶ月満期自動売却・週次配当を自動更新
         setInterval(() => {
-            checkAndProcessDividends(true);
+            checkAndProcessMaturedInvestments(true);
             if (currentRoute.view === 'student' || currentRoute.view === 'admin') {
                 router();
             }
@@ -2097,7 +2131,7 @@
             refreshRealWorldMarketData(false);
         }, 300000);
 
-        checkAndProcessDividends(false);
+        checkAndProcessMaturedInvestments(false);
         router();
         refreshRealWorldMarketData(false);
     </script>
