@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClassPoints Pro - クラスポイント＆特典管理</title>
+    <title>ClassPoints Pro - クラスポイント＆特典・投資管理</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome CDN -->
@@ -74,6 +74,7 @@
 
         <!-- 1. 生徒専用ビュー -->
         <div id="view-student" class="hidden space-y-6">
+            <!-- ステータスバナー -->
             <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
                 <div class="flex items-center space-x-4 w-full md:w-auto">
                     <div class="bg-white/10 p-4 rounded-2xl backdrop-blur-md border border-white/20">
@@ -81,38 +82,78 @@
                     </div>
                     <div>
                         <span class="text-xs text-indigo-200 font-bold block">ログイン中の生徒</span>
-                        <h2 id="student-display-name" class="text-2xl font-black tracking-wide">---</h2>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="student-display-name" class="text-2xl font-black tracking-wide">---</h2>
+                            <button type="button" onclick="navigateHome(true)" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-xl border border-white/25 transition flex items-center space-x-1">
+                                <i class="fa-solid fa-repeat"></i>
+                                <span>切替</span>
+                            </button>
+                        </div>
                         <span id="student-url-badge" class="inline-block mt-1 bg-white/10 text-[10px] px-2 py-0.5 rounded-md font-mono text-indigo-200">専用URL接続中</span>
                     </div>
                 </div>
 
-                <div class="bg-white/15 backdrop-blur-md border border-white/20 px-8 py-4 rounded-2xl flex items-center space-x-6 w-full md:w-auto justify-between md:justify-end shadow-inner">
-                    <span class="text-sm font-bold text-indigo-100">つかえるポイント</span>
-                    <div class="text-4xl font-black text-amber-300 flex items-baseline space-x-1">
-                        <span id="student-my-points">0</span>
-                        <span class="text-sm text-white font-bold">pt</span>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                    <!-- 投資中サマリーバッジ -->
+                    <div id="student-investing-badge" class="hidden bg-emerald-500/20 backdrop-blur-md border border-emerald-300/30 px-4 py-3 rounded-2xl flex items-center justify-between sm:justify-start space-x-3">
+                        <div class="bg-emerald-400/20 p-2 rounded-xl text-emerald-300">
+                            <i class="fa-solid fa-seedling text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-emerald-200 block">投資運用中（満期2倍）</span>
+                            <div class="text-sm font-black text-white">
+                                <span id="student-investing-amount">0</span>pt → <span id="student-investing-return" class="text-amber-300">0</span>pt
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 保有ポイント表示 -->
+                    <div class="bg-white/15 backdrop-blur-md border border-white/20 px-8 py-4 rounded-2xl flex items-center space-x-6 justify-between md:justify-end shadow-inner">
+                        <span class="text-sm font-bold text-indigo-100">つかえるポイント</span>
+                        <div class="text-4xl font-black text-amber-300 flex items-baseline space-x-1">
+                            <span id="student-my-points">0</span>
+                            <span class="text-sm text-white font-bold">pt</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 運用中のポイント投資セクション -->
+            <div id="student-active-investments-section" class="hidden bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-5 shadow-sm space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-base font-black text-emerald-900 flex items-center space-x-2">
+                        <span class="bg-emerald-600 text-white w-7 h-7 rounded-xl flex items-center justify-center text-xs shadow-sm">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </span>
+                        <span>運用中のポイント投資（1ヶ月後に2倍リターン）</span>
+                    </h3>
+                    <span class="text-xs font-bold text-emerald-700 bg-white/80 px-3 py-1 rounded-full border border-emerald-200">
+                        満期になると自動的に2倍で残高に戻ります
+                    </span>
+                </div>
+                <div id="student-active-investments-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
             <div class="grid md:grid-cols-3 gap-6">
+                <!-- ポイント交換ストア（購入画面） -->
                 <div class="md:col-span-2 space-y-4">
                     <div class="flex justify-between items-center">
                         <h3 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
                             <i class="fa-solid fa-store text-indigo-600"></i>
-                            <span>ポイント交換ストア</span>
+                            <span>ポイント交換ストア（購入画面）</span>
                         </h3>
-                        <span class="text-xs text-slate-500 font-bold">交換したいサービスを選んでね</span>
+                        <span class="text-xs text-slate-500 font-bold">特典交換やポイント投資を選んでね</span>
                     </div>
                     <div id="student-store-list" class="grid sm:grid-cols-2 gap-4"></div>
                 </div>
 
+                <!-- 履歴 -->
                 <div class="space-y-4">
                     <h3 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
                         <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
                         <span>じぶんの獲得・利用履歴</span>
                     </h3>
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 max-h-[520px] overflow-y-auto">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 max-h-[560px] overflow-y-auto">
                         <div id="student-my-logs" class="space-y-3"></div>
                     </div>
                 </div>
@@ -140,12 +181,16 @@
                     <i class="fa-solid fa-inbox text-indigo-600"></i>
                     <span>📩 生徒からの交換申請</span>
                 </h3>
-                <div id="request-list">現在、新しい申請はありません。</div>
+                <div id="request-list"><p class="text-slate-400 text-xs">現在、新しい申請はありません。</p></div>
             </div>
 
             <div class="flex border-b border-slate-200 space-x-1 md:space-x-2 overflow-x-auto">
                 <button onclick="switchAdminTab('grant')" id="atab-grant" class="py-2.5 px-4 font-bold text-indigo-600 border-b-2 border-indigo-600 flex items-center space-x-2 whitespace-nowrap text-sm">
                     <i class="fa-solid fa-hand-holding-dollar"></i><span>ポイント配布</span>
+                </button>
+                <button onclick="switchAdminTab('investments')" id="atab-investments" class="py-2.5 px-4 font-bold text-slate-500 hover:text-indigo-600 border-b-2 border-transparent flex items-center space-x-2 whitespace-nowrap text-sm">
+                    <i class="fa-solid fa-chart-line"></i><span>投資運用管理</span>
+                    <span id="admin-active-inv-count" class="hidden bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
                 </button>
                 <button onclick="switchAdminTab('students')" id="atab-students" class="py-2.5 px-4 font-bold text-slate-500 hover:text-indigo-600 border-b-2 border-transparent flex items-center space-x-2 whitespace-nowrap text-sm">
                     <i class="fa-solid fa-users"></i><span>生徒＆専用URL管理</span>
@@ -204,6 +249,48 @@
                 </div>
             </div>
 
+            <!-- タブ 1.5: 投資運用管理 -->
+            <div id="atab-content-investments" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-6 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="space-y-1">
+                        <h3 class="font-black text-lg flex items-center space-x-2">
+                            <i class="fa-solid fa-chart-line text-amber-300"></i>
+                            <span>クラス全体のポイント投資状況（1ヶ月後に2倍）</span>
+                        </h3>
+                        <p class="text-xs text-emerald-100">生徒が投資したポイントは1ヶ月後の満期日に自動的に2倍になって各生徒へ返還されます。</p>
+                    </div>
+                    <button onclick="simulateAllMaturity()" class="whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-indigo-950 font-black px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-forward-fast"></i>
+                        <span>全件1ヶ月経過をシミュレート（即時満期テスト）</span>
+                    </button>
+                </div>
+
+                <!-- 投資サマリーカード -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-bold text-slate-400 block">現在の運用中件数</span>
+                        <div class="text-2xl font-black text-emerald-600 mt-1"><span id="admin-inv-stat-count">0</span> <span class="text-xs text-slate-500">件</span></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-bold text-slate-400 block">運用中の預かり合計</span>
+                        <div class="text-2xl font-black text-indigo-600 mt-1"><span id="admin-inv-stat-principal">0</span> <span class="text-xs text-slate-500">pt</span></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-bold text-slate-400 block">満期返還予定合計（2倍）</span>
+                        <div class="text-2xl font-black text-amber-600 mt-1"><span id="admin-inv-stat-payout">0</span> <span class="text-xs text-slate-500">pt</span></div>
+                    </div>
+                </div>
+
+                <!-- 投資一覧 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-200 font-bold text-slate-700 text-sm flex justify-between items-center">
+                        <span>全生徒の投資履歴・運用ステータス</span>
+                        <span class="text-xs text-slate-400 font-normal">個別テストボタンで1件ずつの満期テストも可能</span>
+                    </div>
+                    <div id="admin-investments-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
+                </div>
+            </div>
+
             <!-- タブ 2: 生徒＆専用URL管理 -->
             <div id="atab-content-students" class="hidden space-y-6">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-4 items-end justify-between">
@@ -242,7 +329,7 @@
             <div id="atab-content-logs" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="p-4 border-b border-slate-200 font-bold text-slate-700 text-sm flex justify-between items-center">
-                        <span>すべての配布・利用アクティビティ</span>
+                        <span>すべての配布・利用・投資アクティビティ</span>
                         <span class="text-xs text-slate-400 font-normal">最新のものが上に表示されます</span>
                     </div>
                     <div id="all-logs-list" class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto"></div>
@@ -273,8 +360,8 @@
                         <i class="fa-solid fa-triangle-exclamation"></i>
                         <span>データリセット</span>
                     </h3>
-                    <p class="text-xs text-rose-600">すべての生徒、ポイント、履歴を初期状態に戻します。</p>
-                    <button onclick="resetAllData()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow">
+                    <p class="text-xs text-rose-600">すべての生徒、ポイント、投資、履歴を初期状態に戻します。</p>
+                    <button onclick="openResetConfirmModal()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow">
                         初期状態にリセット
                     </button>
                 </div>
@@ -299,7 +386,7 @@
 
             <div class="bg-indigo-50 border border-indigo-100 p-6 rounded-3xl text-center space-y-3">
                 <h3 class="font-bold text-indigo-900 text-sm">先生・管理者の方はこちら</h3>
-                <p class="text-xs text-indigo-600">暗証番号（初期PIN: 1234）を入力してポイント配布や設定を行えます。</p>
+                <p class="text-xs text-indigo-600">暗証番号（初期PIN: 1234）を入力してポイント配布や投資状況の確認を行えます。</p>
                 <button onclick="openPinModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl shadow transition text-sm">
                     <i class="fa-solid fa-lock mr-2"></i>先生ログイン
                 </button>
@@ -316,6 +403,98 @@
             </button>
         </div>
     </footer>
+
+    <!-- ポイント投資モーダル -->
+    <div id="invest-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-6 max-w-md w-full space-y-5 border border-emerald-100">
+            <div class="flex justify-between items-start">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">1ヶ月後に2倍リターン！</span>
+                        <h3 class="text-lg font-black text-slate-800 mt-0.5">ポイント投資</h3>
+                    </div>
+                </div>
+                <button onclick="closeInvestModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex justify-between items-center">
+                <span class="text-xs font-bold text-slate-500">いま使えるポイント</span>
+                <span class="text-base font-black text-indigo-600"><span id="invest-modal-available">0</span> pt</span>
+            </div>
+
+            <div class="space-y-2">
+                <label for="invest-amount-input" class="block text-xs font-bold text-slate-600">投資するポイント数を入力</label>
+                <div class="relative">
+                    <input type="number" id="invest-amount-input" min="1" step="1" oninput="updateInvestPreview()" placeholder="10" class="w-full border-2 border-emerald-200 focus:border-emerald-500 rounded-2xl px-4 py-3 text-2xl font-black text-slate-800 focus:outline-none pr-12">
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">pt</span>
+                </div>
+                <!-- クイック選択ボタン -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button type="button" onclick="setQuickInvestAmount('10')" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+                        10 pt
+                    </button>
+                    <button type="button" onclick="setQuickInvestAmount('half')" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+                        半分
+                    </button>
+                    <button type="button" onclick="setQuickInvestAmount('all')" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+                        全額
+                    </button>
+                </div>
+                <p id="invest-error-msg" class="hidden text-rose-500 text-xs font-bold pt-1"></p>
+            </div>
+
+            <!-- リアルタイムシミュレーション表示 -->
+            <div class="bg-gradient-to-br from-emerald-50 to-amber-50/60 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-slate-600">今回の投資額</span>
+                    <span class="font-black text-slate-800"><span id="invest-preview-principal">0</span> pt</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-slate-600">1ヶ月後の満期日</span>
+                    <span id="invest-preview-maturity-date" class="font-bold text-emerald-800">---</span>
+                </div>
+                <div class="pt-2 border-t border-emerald-200/80 flex justify-between items-center">
+                    <span class="text-xs font-black text-emerald-900">1ヶ月後の受取予定（2倍）</span>
+                    <div class="text-xl font-black text-emerald-600 flex items-baseline space-x-1">
+                        <span id="invest-preview-return">0</span>
+                        <span class="text-xs font-bold">pt</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="closeInvestModal()" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+                    キャンセル
+                </button>
+                <button id="btn-confirm-invest" onclick="confirmInvestment()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs shadow-lg shadow-emerald-600/20 transition flex items-center justify-center space-x-1.5">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span>この金額で投資する</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- カスタム確認モーダル（alert/confirm代替） -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-6 max-w-sm w-full space-y-5">
+            <div class="text-center space-y-2">
+                <div id="confirm-modal-icon-wrap" class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto text-xl font-bold">
+                    <i id="confirm-modal-icon" class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-800">確認</h3>
+                <p id="confirm-modal-msg" class="text-xs text-slate-500 leading-relaxed">よろしいですか？</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeConfirmModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">キャンセル</button>
+                <button id="confirm-modal-ok-btn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow">OK</button>
+            </div>
+        </div>
+    </div>
 
     <!-- PIN入力モーダル -->
     <div id="pin-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -379,54 +558,103 @@
             databaseURL: "https://pay-8e70e-default-rtdb.firebaseio.com"
         };
 
-        if (firebaseConfig.databaseURL !== "YOUR_DATABASE_URL_HERE") {
-            firebase.initializeApp(firebaseConfig);
+        let isFirebaseEnabled = false;
+        let db = null;
+
+        try {
+            if (firebaseConfig.databaseURL && firebaseConfig.databaseURL !== "YOUR_DATABASE_URL_HERE" && typeof firebase !== 'undefined' && firebase.database) {
+                if (!firebase.apps || firebase.apps.length === 0) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.database();
+                isFirebaseEnabled = true;
+            }
+        } catch (e) {
+            console.warn("Firebase initialization fallback to localStorage:", e);
+            isFirebaseEnabled = false;
         }
-        const db = firebase.database();
 
-        const DEFAULT_DATA = {
-            pin: '1234',
-            students: [
-                { id: 1, name: '山田 太郎', points: 45 },
-                { id: 2, name: '佐藤 花子', points: 80 },
-                { id: 3, name: '鈴木 健太', points: 30 },
-                { id: 4, name: '高橋 咲', points: 65 }
-            ],
-            rewards: [
-                { id: 1, title: '席替え優先権', cost: 30, desc: '次回の席替えで希望の席を選べます' },
-                { id: 2, title: '宿題1回免除券', cost: 100, desc: '日々のプリント宿題を1回免除' },
-                { id: 3, title: '自由時間 5分拡大', cost: 20, desc: '休み時間を5分延長できます' },
-                { id: 4, title: '好きなBGMリクエスト', cost: 10, desc: '給食の時間に好きな音楽をリクエスト' }
-            ],
-            logs: [
-                { id: 1, date: '2026/09/30 09:00', type: 'grant', studentName: '山田 太郎', amount: 10, reason: '朝の挨拶が元気が良かった' },
-                { id: 2, date: '2026/09/30 10:30', type: 'grant', studentName: '全員', amount: 5, reason: '掃除の時間に全員で協力できた' },
-                { id: 3, date: '2026/09/30 13:15', type: 'use', studentName: '佐藤 花子', rewardTitle: '席替え優先権', amount: -30 }
-            ]
-        };
+        function getInitialDefaultData() {
+            return {
+                pin: '1234',
+                students: [
+                    { id: 1, name: '山田 太郎', points: 45 },
+                    { id: 2, name: '佐藤 花子', points: 80 },
+                    { id: 3, name: '鈴木 健太', points: 30 },
+                    { id: 4, name: '高橋 咲', points: 65 }
+                ],
+                rewards: [
+                    { id: 1, title: '席替え優先権', cost: 30, desc: '次回の席替えで希望の席を選べます' },
+                    { id: 2, title: '宿題1回免除券', cost: 100, desc: '日々のプリント宿題を1回免除' },
+                    { id: 3, title: '自由時間 5分拡大', cost: 20, desc: '休み時間を5分延長できます' },
+                    { id: 4, title: '好きなBGMリクエスト', cost: 10, desc: '給食の時間に好きな音楽をリクエスト' }
+                ],
+                investments: [],
+                logs: [
+                    { id: 1, date: '2026/09/30 09:00', type: 'grant', studentName: '山田 太郎', amount: 10, reason: '朝の挨拶が元気が良かった' },
+                    { id: 2, date: '2026/09/30 10:30', type: 'grant', studentName: '全員', amount: 5, reason: '掃除の時間に全員で協力できた' },
+                    { id: 3, date: '2026/09/30 13:15', type: 'use', studentName: '佐藤 花子', rewardTitle: '席替え優先権', amount: -30 }
+                ]
+            };
+        }
 
-        let appData = DEFAULT_DATA;
+        // データ構造の安全な正規化（FirebaseやlocalStorageで配列欠損を防ぐ）
+        function normalizeAppData(raw) {
+            const def = getInitialDefaultData();
+            if (!raw || typeof raw !== 'object') return def;
+            const rawStudents = Array.isArray(raw.students) ? raw.students : (raw.students ? Object.values(raw.students) : def.students);
+            const rawRewards = Array.isArray(raw.rewards) ? raw.rewards : (raw.rewards ? Object.values(raw.rewards) : def.rewards);
+            const rawInvestments = Array.isArray(raw.investments) ? raw.investments : (raw.investments ? Object.values(raw.investments) : []);
+            const rawLogs = Array.isArray(raw.logs) ? raw.logs : (raw.logs ? Object.values(raw.logs) : []);
+            return {
+                pin: raw.pin || def.pin,
+                students: rawStudents.filter(Boolean).map(s => ({ ...s, id: Number(s.id), points: Number(s.points) || 0 })),
+                rewards: rawRewards.filter(Boolean).map(r => ({ ...r, id: Number(r.id), cost: Number(r.cost) || 0 })),
+                investments: rawInvestments.filter(Boolean),
+                logs: rawLogs.filter(Boolean)
+            };
+        }
+
+        let appData = getInitialDefaultData();
         let isAdminAuthenticated = false;
         let qrcodeObj = null;
+        let activeInvestStudentId = null;
 
-        // 保存処理
-        function saveData() {
-            if (firebaseConfig.databaseURL !== "YOUR_DATABASE_URL_HERE") {
-                db.ref('class_points_pro').set(appData);
-            } else {
-                localStorage.setItem('class_points_pro_data', JSON.stringify(appData));
-            }
+        // 内部ルーティング状態（iframe/プレビュー環境でもハッシュに依存せず確実に画面遷移）
+        function getInitialRouteFromHash() {
+            try {
+                const hash = window.location.hash || '';
+                if (hash.startsWith('#student=')) {
+                    const id = parseInt(hash.replace('#student=', ''), 10);
+                    if (!isNaN(id)) return { view: 'student', studentId: id };
+                } else if (hash === '#admin') {
+                    return { view: 'admin', studentId: null };
+                }
+            } catch (e) {}
+            return { view: 'portal', studentId: null };
+        }
+
+        let currentRoute = getInitialRouteFromHash();
+
+        function enterStudentAccount(studentId) {
+            const id = Number(studentId);
+            currentRoute = { view: 'student', studentId: id };
+            try {
+                window.location.hash = '#student=' + id;
+            } catch (e) {}
             router();
         }
 
         // リアルタイム同期（全体データ＋交換申請データ）
-        if (firebaseConfig.databaseURL !== "YOUR_DATABASE_URL_HERE") {
+        if (isFirebaseEnabled && db) {
             db.ref('class_points_pro').on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    appData = data;
+                    appData = normalizeAppData(data);
+                    checkAndProcessMaturedInvestments(true);
                 } else {
-                    db.ref('class_points_pro').set(DEFAULT_DATA);
+                    appData = getInitialDefaultData();
+                    db.ref('class_points_pro').set(appData);
                 }
                 router();
             });
@@ -446,7 +674,7 @@
                 let pendingCount = 0;
                 for (let id in requests) {
                     const req = requests[id];
-                    if (req.status === 'pending') {
+                    if (req && req.status === 'pending') {
                         pendingCount++;
                         listElement.innerHTML += `
                             <div class="p-3 bg-slate-50 rounded-xl mb-2 flex justify-between items-center border border-slate-200">
@@ -464,8 +692,17 @@
                 }
             });
         } else {
-            appData = JSON.parse(localStorage.getItem('class_points_pro_data')) || DEFAULT_DATA;
+            const stored = localStorage.getItem('class_points_pro_data');
+            appData = stored ? normalizeAppData(JSON.parse(stored)) : getInitialDefaultData();
+            checkAndProcessMaturedInvestments(true);
         }
+
+        // 定期的な満期チェック（15秒ごと）
+        setInterval(() => {
+            if (checkAndProcessMaturedInvestments(true)) {
+                router();
+            }
+        }, 15000);
 
         function showToast(msg, isSuccess = true) {
             const toast = document.getElementById('toast');
@@ -473,47 +710,120 @@
             document.getElementById('toast-msg').innerText = msg;
             icon.className = isSuccess ? "fa-solid fa-circle-check text-emerald-400 text-lg" : "fa-solid fa-triangle-exclamation text-rose-400 text-lg";
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 2500);
+            setTimeout(() => toast.classList.add('hidden'), 2800);
         }
 
-        function router() {
-            const hash = window.location.hash;
-            const viewStudent = document.getElementById('view-student');
-            const viewAdmin = document.getElementById('view-admin');
-            const viewPortal = document.getElementById('view-portal');
-            const headerActions = document.getElementById('header-actions');
-            const headerSubtitle = document.getElementById('header-subtitle');
+        function openConfirmModal(title, msg, onConfirm, isDanger = false) {
+            const modal = document.getElementById('confirm-modal');
+            const iconWrap = document.getElementById('confirm-modal-icon-wrap');
+            const icon = document.getElementById('confirm-modal-icon');
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
 
-            viewStudent.classList.add('hidden');
-            viewAdmin.classList.add('hidden');
-            viewPortal.classList.add('hidden');
+            document.getElementById('confirm-modal-title').innerText = title;
+            document.getElementById('confirm-modal-msg').innerText = msg;
 
-            if (hash.startsWith('#student=')) {
-                const studentId = parseInt(hash.replace('#student=', ''));
-                const student = appData.students ? appData.students.find(s => s.id === studentId) : null;
-
-                if (student) {
-                    viewStudent.classList.remove('hidden');
-                    headerActions.classList.add('hidden');
-                    headerSubtitle.innerText = `${student.name} さんのポイント`;
-                    renderStudentView(student);
-                } else {
-                    window.location.hash = '';
-                }
-            } else if (hash === '#admin') {
-                if (isAdminAuthenticated) {
-                    viewAdmin.classList.remove('hidden');
-                    headerActions.classList.add('hidden');
-                    headerSubtitle.innerText = '先生用管理画面';
-                    renderAdminView();
-                } else {
-                    openPinModal();
-                }
+            if (isDanger) {
+                iconWrap.className = "w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto text-xl font-bold";
+                icon.className = "fa-solid fa-triangle-exclamation";
+                okBtn.className = "w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow";
             } else {
-                viewPortal.classList.remove('hidden');
-                headerActions.classList.remove('hidden');
-                headerSubtitle.innerText = 'クラスポイント管理システム';
-                renderPortalView();
+                iconWrap.className = "w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto text-xl font-bold";
+                icon.className = "fa-solid fa-circle-question";
+                okBtn.className = "w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow";
+            }
+
+            okBtn.onclick = () => {
+                closeConfirmModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // 永続化のみ（ループ防止用）
+        function persistOnly() {
+            try {
+                localStorage.setItem('class_points_pro_data', JSON.stringify(appData));
+            } catch (e) {}
+            if (isFirebaseEnabled && db) {
+                try {
+                    db.ref('class_points_pro').set(appData);
+                } catch (e) {
+                    console.warn("Firebase write error:", e);
+                }
+            }
+        }
+
+        // 保存処理
+        function saveData() {
+            persistOnly();
+            router();
+        }
+
+        // まずローカルストレージから即座に初期ロード（Firebase待機中も操作可能にする）
+        try {
+            const stored = localStorage.getItem('class_points_pro_data');
+            if (stored) {
+                appData = normalizeAppData(JSON.parse(stored));
+                checkAndProcessMaturedInvestments(false);
+            }
+        } catch (e) {}
+
+        // リアルタイム同期（全体データ＋交換申請データ）
+        if (isFirebaseEnabled && db) {
+            try {
+                db.ref('class_points_pro').on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        appData = normalizeAppData(data);
+                        checkAndProcessMaturedInvestments(true);
+                    } else {
+                        appData = getInitialDefaultData();
+                        db.ref('class_points_pro').set(appData);
+                    }
+                    router();
+                }, (err) => {
+                    console.warn("Firebase sync fallback:", err);
+                });
+
+                // 📩 生徒からの申請をリアルタイム受信
+                db.ref('requests').on('value', (snapshot) => {
+                    const requests = snapshot.val();
+                    const listElement = document.getElementById('request-list');
+                    if (!listElement) return;
+
+                    listElement.innerHTML = '';
+                    if (!requests) {
+                        listElement.innerHTML = '<p class="text-slate-400 text-xs">現在、新しい申請はありません。</p>';
+                        return;
+                    }
+
+                    let pendingCount = 0;
+                    for (let id in requests) {
+                        const req = requests[id];
+                        if (req && req.status === 'pending') {
+                            pendingCount++;
+                            listElement.innerHTML += `
+                                <div class="p-3 bg-slate-50 rounded-xl mb-2 flex justify-between items-center border border-slate-200">
+                                    <div>
+                                        <span class="font-bold text-indigo-600">${req.studentName}</span> さん：
+                                        <span class="font-bold text-slate-800">${req.itemName}</span> (${req.cost}pt)
+                                    </div>
+                                    <button onclick="approveRequest('${id}', ${req.studentId}, ${req.cost}, '${req.studentName}', '${req.itemName}')" class="bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-emerald-700 shadow transition">承認する</button>
+                                </div>
+                            `;
+                        }
+                    }
+                    if (pendingCount === 0) {
+                        listElement.innerHTML = '<p class="text-slate-400 text-xs">現在、新しい申請はありません。</p>';
+                    }
+                });
+            } catch (e) {
+                console.warn("Firebase listener error:", e);
             }
         }
 
@@ -578,12 +888,17 @@
             saveData();
         }
 
-        function resetAllData() {
-            if (confirm('本当にすべてのデータをリセットしますか？')) {
-                appData = DEFAULT_DATA;
-                showToast('データを初期状態にリセットしました');
-                saveData();
-            }
+        function openResetConfirmModal() {
+            openConfirmModal(
+                'データリセットの確認',
+                '本当にすべての生徒・ポイント・投資・履歴データを初期状態に戻しますか？',
+                () => {
+                    appData = getInitialDefaultData();
+                    showToast('データを初期状態にリセットしました');
+                    saveData();
+                },
+                true
+            );
         }
 
         function openQrModal(studentId) {
@@ -637,9 +952,10 @@
         }
 
         function switchAdminTab(tab) {
-            ['grant', 'students', 'rewards', 'logs', 'settings'].forEach(t => {
+            ['grant', 'investments', 'students', 'rewards', 'logs', 'settings'].forEach(t => {
                 const btn = document.getElementById(`atab-${t}`);
                 const content = document.getElementById(`atab-content-${t}`);
+                if (!btn || !content) return;
                 if (t === tab) {
                     btn.className = "py-2.5 px-4 font-bold text-indigo-600 border-b-2 border-indigo-600 flex items-center space-x-2 whitespace-nowrap text-sm";
                     content.classList.remove('hidden');
@@ -656,7 +972,7 @@
             if (pts === 0) return;
 
             appData.students.forEach(s => s.points += pts);
-            if (!appData.logs) appData.logs = [];
+            if (!Array.isArray(appData.logs)) appData.logs = [];
             appData.logs.unshift({
                 id: Date.now(),
                 date: new Date().toLocaleString('ja-JP'),
@@ -679,7 +995,7 @@
             if (!student || pts === 0) return;
 
             student.points += pts;
-            if (!appData.logs) appData.logs = [];
+            if (!Array.isArray(appData.logs)) appData.logs = [];
             appData.logs.unshift({
                 id: Date.now(),
                 date: new Date().toLocaleString('ja-JP'),
@@ -698,7 +1014,7 @@
             const name = nameInput.value.trim();
             if (!name) return;
 
-            if (!appData.students) appData.students = [];
+            if (!Array.isArray(appData.students)) appData.students = [];
             const newId = appData.students.length ? Math.max(...appData.students.map(s => s.id)) + 1 : 1;
             appData.students.push({ id: newId, name: name, points: 0 });
             nameInput.value = '';
@@ -707,10 +1023,15 @@
         }
 
         function deleteStudent(id) {
-            if (confirm('この生徒を削除してもよろしいですか？')) {
-                appData.students = appData.students.filter(s => s.id !== id);
-                saveData();
-            }
+            openConfirmModal(
+                '生徒の削除',
+                'この生徒を削除してもよろしいですか？',
+                () => {
+                    appData.students = appData.students.filter(s => s.id !== id);
+                    saveData();
+                },
+                true
+            );
         }
 
         function addReward() {
@@ -721,7 +1042,7 @@
 
             if (!title || cost <= 0) return;
 
-            if (!appData.rewards) appData.rewards = [];
+            if (!Array.isArray(appData.rewards)) appData.rewards = [];
             const newId = appData.rewards.length ? Math.max(...appData.rewards.map(r => r.id)) + 1 : 1;
             appData.rewards.push({ id: newId, title: title, cost: cost, desc: 'サービス特典' });
             tInput.value = '';
@@ -733,6 +1054,318 @@
         function deleteReward(id) {
             appData.rewards = appData.rewards.filter(r => r.id !== id);
             saveData();
+        }
+
+        // ==========================================
+        // ポイント投資モーダル＆投資実行ロジック
+        // ==========================================
+        function openInvestModal(studentId) {
+            const student = (appData.students || []).find(s => s.id === studentId);
+            if (!student) return;
+
+            if (student.points < 1) {
+                showToast('投資するには1pt以上必要です', false);
+                return;
+            }
+
+            activeInvestStudentId = student.id;
+            document.getElementById('invest-modal-available').innerText = student.points;
+            
+            const defaultAmount = Math.min(10, student.points);
+            const input = document.getElementById('invest-amount-input');
+            input.max = student.points;
+            input.value = defaultAmount;
+
+            document.getElementById('invest-error-msg').classList.add('hidden');
+            updateInvestPreview();
+            document.getElementById('invest-modal').classList.remove('hidden');
+            input.focus();
+        }
+
+        function closeInvestModal() {
+            document.getElementById('invest-modal').classList.add('hidden');
+            activeInvestStudentId = null;
+        }
+
+        function setQuickInvestAmount(mode) {
+            const student = (appData.students || []).find(s => Number(s.id) === Number(activeInvestStudentId));
+            if (!student) return;
+
+            let val = 1;
+            if (mode === '10') {
+                val = Math.min(10, student.points);
+            } else if (mode === 'half') {
+                val = Math.max(1, Math.floor(student.points / 2));
+            } else if (mode === 'all') {
+                val = student.points;
+            }
+            document.getElementById('invest-amount-input').value = val;
+            updateInvestPreview();
+        }
+
+        function getOneMonthLaterDate(baseDate = new Date()) {
+            const maturity = new Date(baseDate.getTime());
+            maturity.setMonth(maturity.getMonth() + 1);
+            return maturity;
+        }
+
+        function formatDateTimeJP(dateObj) {
+            return dateObj.toLocaleString('ja-JP', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function updateInvestPreview() {
+            const student = (appData.students || []).find(s => Number(s.id) === Number(activeInvestStudentId));
+            const input = document.getElementById('invest-amount-input');
+            const errorEl = document.getElementById('invest-error-msg');
+            const confirmBtn = document.getElementById('btn-confirm-invest');
+            const amount = parseInt(input.value, 10);
+            const maxPts = student ? student.points : 0;
+
+            const validAmount = !isNaN(amount) && amount > 0 ? amount : 0;
+            document.getElementById('invest-preview-principal').innerText = validAmount;
+            document.getElementById('invest-preview-return').innerText = validAmount * 2;
+            document.getElementById('invest-preview-maturity-date').innerText = formatDateTimeJP(getOneMonthLaterDate());
+
+            if (isNaN(amount) || amount < 1) {
+                errorEl.innerText = '1ポイント以上の整数を入力してください';
+                errorEl.classList.remove('hidden');
+                confirmBtn.disabled = true;
+                confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (amount > maxPts) {
+                errorEl.innerText = `使えるポイント（${maxPts}pt）を超えています`;
+                errorEl.classList.remove('hidden');
+                confirmBtn.disabled = true;
+                confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                errorEl.classList.add('hidden');
+                confirmBtn.disabled = false;
+                confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function confirmInvestment() {
+            const student = (appData.students || []).find(s => Number(s.id) === Number(activeInvestStudentId));
+            if (!student) return;
+
+            const input = document.getElementById('invest-amount-input');
+            const amount = parseInt(input.value, 10);
+
+            if (isNaN(amount) || amount < 1 || amount > student.points) {
+                updateInvestPreview();
+                return;
+            }
+
+            const now = new Date();
+            const maturityDateObj = getOneMonthLaterDate(now);
+            const returnAmount = amount * 2;
+
+            student.points -= amount;
+
+            if (!Array.isArray(appData.investments)) appData.investments = [];
+            appData.investments.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                studentId: student.id,
+                studentName: student.name,
+                amount: amount,
+                expectedReturn: returnAmount,
+                createdAt: formatDateTimeJP(now),
+                maturityDate: formatDateTimeJP(maturityDateObj),
+                maturityTimestamp: maturityDateObj.getTime(),
+                status: 'active'
+            });
+
+            if (!Array.isArray(appData.logs)) appData.logs = [];
+            appData.logs.unshift({
+                id: Date.now(),
+                date: now.toLocaleString('ja-JP'),
+                type: 'invest',
+                studentName: student.name,
+                amount: -amount,
+                reason: `ポイント投資（1ヶ月後に ${returnAmount}pt 予定）`
+            });
+
+            closeInvestModal();
+            showToast(`${amount}pt を投資しました！1ヶ月後に ${returnAmount}pt になります`);
+            saveData();
+        }
+
+        function checkAndProcessMaturedInvestments(notify = true) {
+            if (!Array.isArray(appData.investments)) return false;
+
+            const now = Date.now();
+            const maturedList = appData.investments.filter(
+                inv => inv && inv.status === 'active' && Number(inv.maturityTimestamp) <= now
+            );
+
+            if (maturedList.length === 0) return false;
+
+            maturedList.forEach(inv => {
+                inv.status = 'completed';
+                const payout = Number(inv.expectedReturn || inv.amount * 2);
+                const student = (appData.students || []).find(s => Number(s.id) === Number(inv.studentId));
+                if (student) {
+                    student.points += payout;
+                }
+                if (!Array.isArray(appData.logs)) appData.logs = [];
+                appData.logs.unshift({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    date: new Date().toLocaleString('ja-JP'),
+                    type: 'invest_return',
+                    studentName: inv.studentName,
+                    amount: payout,
+                    reason: `投資満期リターン（${inv.amount}ptが2倍に成長！）`
+                });
+            });
+
+            persistOnly();
+
+            if (notify) {
+                playSuccessSound();
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                }
+                if (maturedList.length === 1) {
+                    const m = maturedList[0];
+                    const payout = Number(m.expectedReturn || m.amount * 2);
+                    showToast(`🎉 ${m.studentName} さんの投資が満期になり ${payout}pt（2倍）を受け取りました！`);
+                } else {
+                    showToast(`🎉 ${maturedList.length}件の投資が満期になり2倍のポイントが返還されました！`);
+                }
+            }
+
+            return true;
+        }
+
+        function simulateSingleMaturity(invId) {
+            if (!Array.isArray(appData.investments)) return;
+            const inv = appData.investments.find(i => Number(i.id) === Number(invId) && i.status === 'active');
+            if (!inv) return;
+
+            inv.maturityTimestamp = Date.now() - 1000;
+            checkAndProcessMaturedInvestments(true);
+            router();
+        }
+
+        function router() {
+            checkAndProcessMaturedInvestments(true);
+
+            const viewStudent = document.getElementById('view-student');
+            const viewAdmin = document.getElementById('view-admin');
+            const viewPortal = document.getElementById('view-portal');
+            const headerActions = document.getElementById('header-actions');
+            const headerSubtitle = document.getElementById('header-subtitle');
+
+            viewStudent.classList.add('hidden');
+            viewAdmin.classList.add('hidden');
+            viewPortal.classList.add('hidden');
+
+            if (currentRoute.view === 'student' && currentRoute.studentId != null) {
+                const studentId = Number(currentRoute.studentId);
+                const student = appData.students ? appData.students.find(s => Number(s.id) === studentId) : null;
+
+                if (student) {
+                    viewStudent.classList.remove('hidden');
+                    headerActions.classList.add('hidden');
+                    headerSubtitle.innerText = `${student.name} さんのポイント`;
+                    renderStudentView(student);
+                } else {
+                    currentRoute = { view: 'portal', studentId: null };
+                    try { window.location.hash = ''; } catch (e) {}
+                    viewPortal.classList.remove('hidden');
+                    headerActions.classList.remove('hidden');
+                    headerSubtitle.innerText = 'クラスポイント管理システム';
+                    renderPortalView();
+                }
+            } else if (currentRoute.view === 'admin') {
+                if (isAdminAuthenticated) {
+                    viewAdmin.classList.remove('hidden');
+                    headerActions.classList.add('hidden');
+                    headerSubtitle.innerText = '先生用管理画面';
+                    renderAdminView();
+                } else {
+                    openPinModal();
+                }
+            } else {
+                viewPortal.classList.remove('hidden');
+                headerActions.classList.remove('hidden');
+                headerSubtitle.innerText = 'クラスポイント管理システム';
+                renderPortalView();
+            }
+        }
+
+        window.addEventListener('hashchange', () => {
+            currentRoute = getInitialRouteFromHash();
+            router();
+        });
+
+        function navigateHome(force = false) {
+            if (force || currentRoute.view !== 'student') {
+                currentRoute = { view: 'portal', studentId: null };
+                try { window.location.hash = ''; } catch (e) {}
+                router();
+            }
+        }
+
+        function openPinModal() {
+            document.getElementById('pin-modal').classList.remove('hidden');
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-error').classList.add('hidden');
+            document.getElementById('pin-input').focus();
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            if (currentRoute.view === 'admin' && !isAdminAuthenticated) {
+                currentRoute = { view: 'portal', studentId: null };
+                try { window.location.hash = ''; } catch (e) {}
+                router();
+            }
+        }
+
+        function verifyPin() {
+            const pin = document.getElementById('pin-input').value;
+            if (pin === appData.pin) {
+                isAdminAuthenticated = true;
+                closePinModal();
+                currentRoute = { view: 'admin', studentId: null };
+                try { window.location.hash = '#admin'; } catch (e) {}
+                showToast('先生モードにログインしました');
+                router();
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        }
+
+        function lockAdmin() {
+            isAdminAuthenticated = false;
+            currentRoute = { view: 'portal', studentId: null };
+            try { window.location.hash = ''; } catch (e) {}
+            showToast('ログアウトしました');
+            router();
+        }
+
+        // デモ・テスト用：運用中の全投資を1ヶ月経過（満期）にする
+        function simulateAllMaturity() {
+            if (!Array.isArray(appData.investments)) return;
+            const activeInvs = appData.investments.filter(i => i.status === 'active');
+            if (activeInvs.length === 0) {
+                showToast('現在運用中の投資はありません', false);
+                return;
+            }
+
+            const pastTs = Date.now() - 1000;
+            activeInvs.forEach(inv => {
+                inv.maturityTimestamp = pastTs;
+            });
+
+            checkAndProcessMaturedInvestments(true);
+            router();
         }
 
         // 1. 生徒側：交換申請を先生に送る処理
@@ -747,19 +1380,40 @@
                 return;
             }
 
-            if (confirm(`「${reward.title}」の交換申請を先生に送りますか？`)) {
-                if (firebaseConfig.databaseURL !== "YOUR_DATABASE_URL_HERE") {
-                    db.ref('requests').push({
-                        studentId: student.id,
-                        studentName: student.name,
-                        itemName: reward.title,
-                        cost: reward.cost,
-                        status: 'pending',
-                        timestamp: Date.now()
-                    });
+            openConfirmModal(
+                '特典の交換申請',
+                `「${reward.title}」（${reward.cost}pt）の交換申請を先生に送りますか？`,
+                () => {
+                    if (isFirebaseEnabled && db) {
+                        db.ref('requests').push({
+                            studentId: student.id,
+                            studentName: student.name,
+                            itemName: reward.title,
+                            cost: reward.cost,
+                            status: 'pending',
+                            timestamp: Date.now()
+                        });
+                    } else {
+                        // ローカルモード時の即時交換フォールバック
+                        student.points = Math.max(0, student.points - reward.cost);
+                        if (!Array.isArray(appData.logs)) appData.logs = [];
+                        appData.logs.unshift({
+                            id: Date.now(),
+                            date: new Date().toLocaleString('ja-JP'),
+                            type: 'use',
+                            studentName: student.name,
+                            rewardTitle: reward.title,
+                            amount: -reward.cost
+                        });
+                        playSuccessSound();
+                        if (typeof confetti === 'function') {
+                            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                        }
+                        saveData();
+                    }
+                    showToast(`「${reward.title}」の交換申請を先生に送りました！`);
                 }
-                showToast(`「${reward.title}」の交換申請を先生に送りました！`);
-            }
+            );
         }
 
         // 2. 効果音（ファンファーレ音）
@@ -783,12 +1437,14 @@
 
         // 3. 先生側：承認処理（ポイント減算＋音＋紙吹雪）
         function approveRequest(requestId, studentId, cost, studentName, itemName) {
-            db.ref('requests/' + requestId).update({ status: 'approved' });
+            if (isFirebaseEnabled && db) {
+                db.ref('requests/' + requestId).update({ status: 'approved' });
+            }
 
             const student = appData.students.find(s => s.id === studentId);
             if (student) {
                 student.points = Math.max(0, student.points - cost);
-                if (!appData.logs) appData.logs = [];
+                if (!Array.isArray(appData.logs)) appData.logs = [];
                 appData.logs.unshift({
                     id: Date.now(),
                     date: new Date().toLocaleString('ja-JP'),
@@ -807,19 +1463,101 @@
             showToast(`${studentName} さんの申請を承認しました！`);
         }
 
+        function formatRemainingDays(maturityTimestamp) {
+            const diffMs = maturityTimestamp - Date.now();
+            if (diffMs <= 0) return 'まもなく満期';
+            const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+            return `あと ${days} 日`;
+        }
+
         function renderStudentView(student) {
             document.getElementById('student-display-name').innerText = student.name;
             document.getElementById('student-my-points').innerText = student.points;
 
+            // 運用中の投資情報
+            const myActiveInvestments = (appData.investments || []).filter(
+                inv => inv.studentId === student.id && inv.status === 'active'
+            );
+
+            const investingBadge = document.getElementById('student-investing-badge');
+            const activeInvSection = document.getElementById('student-active-investments-section');
+            const activeInvList = document.getElementById('student-active-investments-list');
+
+            if (myActiveInvestments.length > 0) {
+                const totalPrincipal = myActiveInvestments.reduce((sum, i) => sum + i.amount, 0);
+                const totalReturn = myActiveInvestments.reduce((sum, i) => sum + (i.expectedReturn || i.amount * 2), 0);
+
+                document.getElementById('student-investing-amount').innerText = totalPrincipal;
+                document.getElementById('student-investing-return').innerText = totalReturn;
+                investingBadge.classList.remove('hidden');
+                activeInvSection.classList.remove('hidden');
+
+                activeInvList.innerHTML = myActiveInvestments.map(inv => {
+                    const payout = inv.expectedReturn || inv.amount * 2;
+                    return `
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm flex flex-col justify-between space-y-2.5">
+                            <div class="flex justify-between items-center">
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2.5 py-0.5 rounded-full">
+                                    ${formatRemainingDays(inv.maturityTimestamp)}
+                                </span>
+                                <span class="text-[10px] text-slate-400 font-mono">満期: ${inv.maturityDate}</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 font-bold block">預け入れ</span>
+                                    <span class="text-sm font-black text-slate-700">${inv.amount} pt</span>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-emerald-500"></i>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-emerald-600 font-bold block">満期リターン(2倍)</span>
+                                    <span class="text-base font-black text-emerald-600">+${payout} pt</span>
+                                </div>
+                            </div>
+                            <button onclick="simulateSingleMaturity(${inv.id})" class="w-full py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-forward-fast"></i>
+                                <span>1ヶ月経過テスト（今すぐ2倍受取）</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                investingBadge.classList.add('hidden');
+                activeInvSection.classList.add('hidden');
+                activeInvList.innerHTML = '';
+            }
+
+            // ポイント交換ストア（特別カード「ポイント投資」＋通常の特典カード）
             const storeList = document.getElementById('student-store-list');
-            storeList.innerHTML = (appData.rewards || []).map(r => {
+            const canInvest = student.points >= 1;
+
+            const investCardHtml = `
+                <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50 p-5 rounded-2xl shadow-sm border-2 border-emerald-400/70 flex flex-col justify-between space-y-3 relative overflow-hidden">
+                    <div>
+                        <div class="flex justify-between items-start gap-2">
+                            <h4 class="font-black text-emerald-950 text-sm flex items-center space-x-1.5">
+                                <span>📈 ポイント投資（1ヶ月後に2倍！）</span>
+                            </h4>
+                            <span class="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg whitespace-nowrap shadow-sm">1pt〜自由入力</span>
+                        </div>
+                        <p class="text-xs text-emerald-800/80 mt-2 leading-relaxed">
+                            好きなポイント数を預けると、<strong>1ヶ月後に2倍</strong>になって自動的に戻ってきます！
+                        </p>
+                    </div>
+                    <button onclick="openInvestModal(${student.id})" ${!canInvest ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-black text-xs transition flex items-center justify-center space-x-1.5 ${canInvest ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                        <i class="fa-solid fa-seedling"></i>
+                        <span>${canInvest ? '金額を入力して投資する' : 'ポイント不足（1pt〜）'}</span>
+                    </button>
+                </div>
+            `;
+
+            const rewardsHtml = (appData.rewards || []).map(r => {
                 const canAfford = student.points >= r.cost;
                 return `
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-3">
                         <div>
-                            <div class="flex justify-between items-start">
+                            <div class="flex justify-between items-start gap-2">
                                 <h4 class="font-bold text-slate-800 text-sm">${r.title}</h4>
-                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-2.5 py-1 rounded-lg">${r.cost} pt</span>
+                                <span class="bg-amber-100 text-amber-900 text-xs font-black px-2.5 py-1 rounded-lg whitespace-nowrap">${r.cost} pt</span>
                             </div>
                             <p class="text-xs text-slate-500 mt-2">${r.desc}</p>
                         </div>
@@ -830,20 +1568,31 @@
                 `;
             }).join('');
 
+            storeList.innerHTML = investCardHtml + rewardsHtml;
+
+            // 履歴表示
             const myLogs = document.getElementById('student-my-logs');
             const studentLogs = (appData.logs || []).filter(l => l.studentName === student.name || l.studentName === '全員');
             if (studentLogs.length === 0) {
                 myLogs.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">履歴はまだありません</p>`;
             } else {
-                myLogs.innerHTML = studentLogs.map(l => `
-                    <div class="p-3 bg-slate-50 rounded-xl text-xs flex justify-between items-center border border-slate-100">
-                        <div>
-                            <div class="font-bold text-slate-700">${l.type === 'grant' ? l.reason : 'サービス利用: ' + l.rewardTitle}</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${l.date}</div>
+                myLogs.innerHTML = studentLogs.map(l => {
+                    let titleText = '';
+                    if (l.type === 'grant' || l.type === 'invest' || l.type === 'invest_return') {
+                        titleText = l.reason;
+                    } else {
+                        titleText = 'サービス利用: ' + l.rewardTitle;
+                    }
+                    return `
+                        <div class="p-3 bg-slate-50 rounded-xl text-xs flex justify-between items-center border border-slate-100 gap-2">
+                            <div>
+                                <div class="font-bold text-slate-700">${titleText}</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">${l.date}</div>
+                            </div>
+                            <span class="font-black text-sm whitespace-nowrap ${l.amount > 0 ? 'text-emerald-600' : 'text-rose-500'}">${l.amount > 0 ? '+' + l.amount : l.amount} pt</span>
                         </div>
-                        <span class="font-black text-sm ${l.amount > 0 ? 'text-emerald-600' : 'text-rose-500'}">${l.amount > 0 ? '+' + l.amount : l.amount} pt</span>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
         }
 
@@ -851,29 +1600,95 @@
             const singleSel = document.getElementById('grant-single-student');
             singleSel.innerHTML = (appData.students || []).map(s => `<option value="${s.id}">${s.name} (${s.points} pt)</option>`).join('');
 
-            const grid = document.getElementById('admin-students-grid');
-            grid.innerHTML = (appData.students || []).map(s => `
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-base">${s.name}</h4>
-                            <div class="text-xs text-indigo-600 font-black mt-0.5">${s.points} pt</div>
-                        </div>
-                        <button onclick="deleteStudent(${s.id})" class="text-slate-300 hover:text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                    <div class="pt-2 border-t border-slate-100 flex gap-2">
-                        <button onclick="copyStudentUrlDirect(${s.id})" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1">
-                            <i class="fa-solid fa-link text-indigo-600"></i>
-                            <span>URLコピー</span>
-                        </button>
-                        <button onclick="openQrModal(${s.id})" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1">
-                            <i class="fa-solid fa-qrcode"></i>
-                            <span>QRコード</span>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
+            // 投資運用管理タブの描画
+            const allInvestments = appData.investments || [];
+            const activeInvestments = allInvestments.filter(i => i.status === 'active');
 
+            const countBadge = document.getElementById('admin-active-inv-count');
+            if (activeInvestments.length > 0) {
+                countBadge.innerText = activeInvestments.length;
+                countBadge.classList.remove('hidden');
+            } else {
+                countBadge.classList.add('hidden');
+            }
+
+            const totalPrincipal = activeInvestments.reduce((sum, i) => sum + i.amount, 0);
+            const totalPayout = activeInvestments.reduce((sum, i) => sum + (i.expectedReturn || i.amount * 2), 0);
+
+            document.getElementById('admin-inv-stat-count').innerText = activeInvestments.length;
+            document.getElementById('admin-inv-stat-principal').innerText = totalPrincipal;
+            document.getElementById('admin-inv-stat-payout').innerText = totalPayout;
+
+            const adminInvList = document.getElementById('admin-investments-list');
+            if (allInvestments.length === 0) {
+                adminInvList.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">まだ投資履歴はありません</p>`;
+            } else {
+                adminInvList.innerHTML = allInvestments.map(inv => {
+                    const isActive = inv.status === 'active';
+                    const payout = inv.expectedReturn || inv.amount * 2;
+                    return `
+                        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                                        ${isActive ? '運用中（' + formatRemainingDays(inv.maturityTimestamp) + '）' : '満期返還済'}
+                                    </span>
+                                    <span class="font-bold text-slate-800 text-sm">${inv.studentName}</span>
+                                </div>
+                                <div class="text-xs text-slate-500">
+                                    投資額: <strong class="text-slate-700">${inv.amount}pt</strong> → 2倍返還: <strong class="text-emerald-600">+${payout}pt</strong>
+                                </div>
+                                <div class="text-[10px] text-slate-400 font-mono">
+                                    投資日: ${inv.createdAt} / 満期予定: ${inv.maturityDate}
+                                </div>
+                            </div>
+                            <div>
+                                ${isActive ? `
+                                    <button onclick="simulateSingleMaturity(${inv.id})" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-xl text-xs transition flex items-center space-x-1">
+                                        <i class="fa-solid fa-forward-fast"></i>
+                                        <span>1ヶ月経過テスト</span>
+                                    </button>
+                                ` : `
+                                    <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>2倍付与完了</span>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 生徒一覧グリッド
+            const grid = document.getElementById('admin-students-grid');
+            grid.innerHTML = (appData.students || []).map(s => {
+                const sActiveInvs = activeInvestments.filter(i => i.studentId === s.id);
+                const sInvTotal = sActiveInvs.reduce((sum, i) => sum + i.amount, 0);
+                return `
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-base">${s.name}</h4>
+                                <div class="flex items-center space-x-2 mt-0.5">
+                                    <span class="text-xs text-indigo-600 font-black">${s.points} pt</span>
+                                    ${sInvTotal > 0 ? `<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">投資中: ${sInvTotal}pt</span>` : ''}
+                                </div>
+                            </div>
+                            <button onclick="deleteStudent(${s.id})" class="text-slate-300 hover:text-rose-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex gap-2">
+                            <button onclick="copyStudentUrlDirect(${s.id})" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-link text-indigo-600"></i>
+                                <span>URLコピー</span>
+                            </button>
+                            <button onclick="openQrModal(${s.id})" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-qrcode"></i>
+                                <span>QRコード</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 特典一覧
             const rewAdmin = document.getElementById('rewards-admin-list');
             rewAdmin.innerHTML = (appData.rewards || []).map(r => `
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
@@ -885,23 +1700,35 @@
                 </div>
             `).join('');
 
+            // 全体履歴
             const allLogs = document.getElementById('all-logs-list');
-            allLogs.innerHTML = (appData.logs || []).map(l => `
-                <div class="p-3 text-xs flex justify-between items-center hover:bg-slate-50 transition">
-                    <div>
-                        <span class="text-slate-400 font-mono text-[10px]">${l.date}</span>
-                        <span class="font-bold ml-2 ${l.type === 'grant' ? 'text-indigo-600' : 'text-amber-600'}">[${l.studentName}]</span>
-                        <span class="text-slate-700 ml-1">${l.type === 'grant' ? l.reason : '「' + l.rewardTitle + '」と交換'}</span>
+            allLogs.innerHTML = (appData.logs || []).map(l => {
+                let badgeColor = 'text-amber-600';
+                let descText = '「' + l.rewardTitle + '」と交換';
+                if (l.type === 'grant') {
+                    badgeColor = 'text-indigo-600';
+                    descText = l.reason;
+                } else if (l.type === 'invest' || l.type === 'invest_return') {
+                    badgeColor = 'text-emerald-600';
+                    descText = l.reason;
+                }
+                return `
+                    <div class="p-3 text-xs flex justify-between items-center hover:bg-slate-50 transition gap-2">
+                        <div>
+                            <span class="text-slate-400 font-mono text-[10px]">${l.date}</span>
+                            <span class="font-bold ml-2 ${badgeColor}">[${l.studentName}]</span>
+                            <span class="text-slate-700 ml-1">${descText}</span>
+                        </div>
+                        <span class="font-black whitespace-nowrap ${l.amount > 0 ? 'text-emerald-600' : 'text-rose-500'}">${l.amount > 0 ? '+' + l.amount : l.amount} pt</span>
                     </div>
-                    <span class="font-black ${l.amount > 0 ? 'text-emerald-600' : 'text-rose-500'}">${l.amount > 0 ? '+' + l.amount : l.amount} pt</span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function renderPortalView() {
             const list = document.getElementById('portal-students-list');
             list.innerHTML = (appData.students || []).map(s => `
-                <a href="#student=${s.id}" class="bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 border border-slate-200 p-3.5 rounded-2xl flex justify-between items-center transition group">
+                <a href="#student=${s.id}" onclick="event.preventDefault(); enterStudentAccount(${s.id})" class="bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 border border-slate-200 p-3.5 rounded-2xl flex justify-between items-center transition group cursor-pointer">
                     <span class="font-bold text-slate-700 group-hover:text-indigo-700 text-sm">${s.name}</span>
                     <span class="text-xs font-black text-indigo-600">${s.points} pt <i class="fa-solid fa-chevron-right ml-1"></i></span>
                 </a>
@@ -912,8 +1739,11 @@
             if (e.key === 'Enter') verifyPin();
         });
 
+        document.getElementById('invest-amount-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') confirmInvestment();
+        });
+
         router();
     </script>
 </body>
 </html>
-
